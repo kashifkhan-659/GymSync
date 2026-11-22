@@ -48,7 +48,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 
 ## Progress log
 - [x] Phase 0 — Project setup (sqlite-jdbc 3.54.1.0, flatlaf 3.8, junit-jupiter 6.1.3)
-- [ ] Phase 1 — Domain model + unit tests
+- [x] Phase 1 — Domain model + unit tests (39 tests; Appendix A domain + domain.report: 273/273 items match)
 - [ ] Phase 2 — Registries, SQLite, seed data
 - [ ] Phase 3 — Services, session, app shell (login, homes, inbox, demo menu)
 - [ ] Phase 4 — Member use cases UC-01…UC-05
@@ -65,6 +65,19 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 | start | One table per user subclass | Loading needs no type switch. |
 | start | External systems simulated, notifications shown in an in-app inbox, Demo menu toggles outages | Supporting actors must be demonstrable without real services. |
 | start | Must = main flow + extensions drawn in the D5 SDs; other extensions are "should" | Matches what the diagrams promise. |
+| P1 | "New" constructors are package-private where a domain Creator makes the object (Membership, Payment, Goal, logs, plans...); public where a registry or controller does (Member, Trainer, Admin, MembershipPlan, Exercise, Food, GymArea, ScheduleEntry, AttendanceRecord). Constructors take their id from `Ids.next`. | Creator stays enforced; tests sit in the same package. |
+| P1 | Composition parts keep a back-reference named by the whole's role (`Payment.membership`, `Refund.payment`, `WorkoutEntry.log`, `MealItem.mealLog`, `PlanExercise.plan`). | §4 rule: role name = field at the other end. |
+| P1 | Domain rule violations throw `IllegalArgumentException` / `IllegalStateException` with a user-facing message (bad sets/reps, portion ≤ 0, empty workout/meal, plan dates, check-out before check-in). Controllers turn them into `GymSyncException`. | Domain may not import `controller`. |
+| P1 | `FitnessGoal.activate()` sets `flaggedForTrainer = !isRealistic()`. | UC-02 6b without a new setter. |
+| P1 | `Membership.getStatus()` derives EXPIRED and ends a freeze after `frozenUntil` when asked. `TrainerAssignment` end date is exclusive. | BR-4/BR-6, no background jobs; a closed assignment stops counting the same day. |
+| P1 | Password hash stored as `salt:sha256(salt + password)` (hex). | BR-1. |
 
 ## Known gaps / notes
-- (add here anything deferred, with the use case and extension number)
+- `registry/UserRegistry` and `AttendanceRegistry` are empty shells so `Report.generate(...)` compiles; Phase 2 fills them.
+- Abandoned DRAFT goals/workouts/meals/plans and unsent feedback stay in the owner's lists; all queries filter by status. Phase 2 stores should skip DRAFT rows.
+- `Membership.applyAction(CHANGE_PLAN, ...)` only checks BR-5; the plan itself is set with `changePlan(plan)`. Check against uc09 .puml in Phase 6.
+- UC-02 6b "suggested safer target" has no method yet; Phase 4 must add one to architecture §11.
+- `ProgressSummary.getChartData` (§11.7) deferred to Phase 4.
+- `TrainerAssignment.reason` has no setter; UC-08 6a (substitute reason) needs one — add to §11 in Phase 6.
+- Not stored (no field in the diagram): `Payment.markFailed(reason)`, `Refund.markPaid(transactionId)`, `suspend/cancel(reason)`.
+- Report `collectData()` bodies are TODO (Phase 6).
