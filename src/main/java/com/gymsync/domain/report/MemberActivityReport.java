@@ -1,10 +1,11 @@
 package com.gymsync.domain.report;
 
+import com.gymsync.domain.Member;
 import com.gymsync.registry.AttendanceRegistry;
 import com.gymsync.registry.UserRegistry;
 
 /**
- * Per member: workouts, meals logged, visits. UC-11.
+ * Per member: completed workouts, meals logged and visits in the range. UC-11.
  */
 public class MemberActivityReport extends Report {
 
@@ -14,6 +15,24 @@ public class MemberActivityReport extends Report {
 
     @Override
     protected void collectData(UserRegistry users, AttendanceRegistry attendance) {
-        // TODO Phase 6: Per member: workouts, meals logged, visits.
+        setColumns("Member", "Membership", "Workouts", "Meals logged", "Visits");
+        long workouts = 0;
+        long meals = 0;
+        long visits = 0;
+        for (Member m : filteredMembers(users)) {
+            long w = m.getWorkoutLogs().stream().filter(x -> x.isComplete() && inRange(x.getDate())).count();
+            long ml = m.getMealLogs().stream().filter(x -> x.isComplete() && inRange(x.getDate())).count();
+            int v = attendance.countVisits(m, startDate, endDate);
+            addRow(m.getName(), m.getActiveMembership() == null ? "inactive" : "active",
+                    String.valueOf(w), String.valueOf(ml), String.valueOf(v));
+            addBar(m.getName(), w);
+            workouts += w;
+            meals += ml;
+            visits += v;
+        }
+        addTotal("Members", getRows().size());
+        addTotal("Workouts", workouts);
+        addTotal("Meals logged", meals);
+        addTotal("Visits", visits);
     }
 }

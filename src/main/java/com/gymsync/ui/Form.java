@@ -12,6 +12,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 
 /**
@@ -35,7 +36,9 @@ public class Form extends JPanel {
         c.gridwidth = 1;
         c.weightx = 0;
         c.fill = GridBagConstraints.NONE;
-        add(new JLabel(label), c);
+        JLabel text = new JLabel(label);
+        text.setMinimumSize(text.getPreferredSize()); // never squeeze the label when space is short
+        add(text, c);
         c.gridx = 1;
         c.weightx = 1;
         c.fill = GridBagConstraints.HORIZONTAL;
@@ -48,7 +51,7 @@ public class Form extends JPanel {
     public Form row(JComponent component) {
         c.gridx = 0;
         c.gridwidth = 2;
-        c.weightx = 1;
+        c.weightx = 0; // weight only on the field column, so a narrow window never squeezes the labels
         c.fill = GridBagConstraints.HORIZONTAL;
         add(component, c);
         c.gridy++;
@@ -77,6 +80,19 @@ public class Form extends JPanel {
         } catch (NumberFormatException e) {
             throw new GymSyncException("Enter a whole number for " + name + ".");
         }
+    }
+
+    public static LocalTime time(JTextField field, String name) {
+        try {
+            return LocalTime.parse(field.getText().trim());
+        } catch (DateTimeParseException e) {
+            throw new GymSyncException("Enter " + name + " as HH:mm, for example 18:30.");
+        }
+    }
+
+    /** A date, or null when the field is left blank (optional dates). */
+    public static LocalDate optionalDate(JTextField field, String name) {
+        return field.getText().isBlank() ? null : date(field, name);
     }
 
     public static LocalDate date(JTextField field, String name) {

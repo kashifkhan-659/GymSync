@@ -1,6 +1,11 @@
 package com.gymsync.app;
 
+import com.gymsync.controller.AttendanceController;
 import com.gymsync.controller.FeedbackController;
+import com.gymsync.controller.MembershipController;
+import com.gymsync.controller.ReportController;
+import com.gymsync.controller.ScheduleController;
+import com.gymsync.controller.TrainerAssignmentController;
 import com.gymsync.controller.GoalController;
 import com.gymsync.controller.PlanController;
 import com.gymsync.controller.MealController;
@@ -111,6 +116,26 @@ public class AppContext {
 
     public FeedbackController newFeedbackController() {
         return new FeedbackController(currentTrainer(), notifier, users);
+    }
+
+    public AttendanceController newAttendanceController() {
+        return new AttendanceController(users, attendance);
+    }
+
+    public TrainerAssignmentController newTrainerAssignmentController() {
+        return new TrainerAssignmentController(users, attendance, notifier);
+    }
+
+    public MembershipController newMembershipController() {
+        return new MembershipController(users, planCatalog, paymentGateway, notifier);
+    }
+
+    public ScheduleController newScheduleController() {
+        return new ScheduleController(timetable, users, notifier);
+    }
+
+    public ReportController newReportController() {
+        return new ReportController(users.findAdmin(session.getUser().getUserId()), users, attendance, planCatalog);
     }
 
     /** The logged-in trainer, looked up by id (architecture §5.4). */

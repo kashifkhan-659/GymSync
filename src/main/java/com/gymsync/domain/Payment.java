@@ -89,4 +89,8 @@ public class Payment {
     public Refund getRefund() {
         return refund;
     }
+
+    public Membership getMembership() {
+        return membership;
+    }
 }

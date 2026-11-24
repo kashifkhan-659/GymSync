@@ -75,6 +75,16 @@ public class Timetable {
         entries.remove(entry);
     }
 
+    // addition (§11.3): UC-10 3a, cancel an entry by id
+    public ScheduleEntry findEntry(int entryId) {
+        return entries.stream().filter(e -> e.getEntryId() == entryId).findFirst().orElse(null);
+    }
+
+    // addition (§11.3): the area list of the entry form
+    public List<GymArea> getAreas() {
+        return List.copyOf(areas);
+    }
+
     // addition (§11.3): Timetable creates the areas it holds (used by the seeder)
     public GymArea addArea(String areaName, int capacity) {
         GymArea area = new GymArea(areaName, capacity);

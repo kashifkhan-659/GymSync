@@ -36,6 +36,11 @@ public class TrainerAssignment {
         trainer.addAssignment(this);
     }
 
+    // addition (§11.5): UC-08 6a, why a substitute trainer was chosen
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
     public void close(LocalDate endDate) {
         this.endDate = endDate;
     }

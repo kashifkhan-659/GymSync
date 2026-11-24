@@ -219,9 +219,10 @@ public class Member extends User {
                 .orElse(null);
     }
 
-    /** Closes the current assignment and links the new one on both sides. */
+    /** Closes the current assignment today (SD uc08b) and links the new one on both sides. */
     public TrainerAssignment assignTrainer(Trainer trainer, LocalDate startDate, LocalDate endDate) {
-        assignments.stream().filter(TrainerAssignment::isActive).forEach(a -> a.close(startDate));
+        LocalDate today = LocalDate.now();
+        assignments.stream().filter(TrainerAssignment::isActive).forEach(a -> a.close(today));
         TrainerAssignment assignment = new TrainerAssignment(this, trainer, startDate, endDate);
         assignments.add(assignment);
         trainer.addAssignment(assignment);

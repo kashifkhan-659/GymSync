@@ -53,7 +53,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 - [x] Phase 3 — Services, session, app shell (53 tests; Appendix A incl. service: 344/344; UI smoke: all 7 logins reach the right home)
 - [x] Phase 4 — Member use cases UC-01…UC-05 (71 tests; Appendix A incl. 5 controllers: 387/387; UI walk-through: register → 8a → pay → goal → workout → meal → progress)
 - [x] Phase 5 — Trainer use cases UC-06, UC-07, UC-05 (1a) (78 tests; Appendix A incl. 7 controllers: 405/405; UI walk-through: Ali assigns plan + feedback → Ahmed sees plan exercises and both notifications)
-- [ ] Phase 6 — Admin use cases UC-08…UC-12
+- [x] Phase 6 — Admin use cases UC-08…UC-12 (97 tests; Appendix A complete: 439/439; UI walk-through of demo steps 7-11; every report shows rows and exports)
 - [ ] Phase 7 — Consistency check, polish, README, demo script
 
 ## Decision log
@@ -95,15 +95,19 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 | P5 | Feedback and plan notifications carry the content ("…sent you feedback (meals, suggestion): <message>"), so the member reads feedback in the inbox. | The member UI has no separate feedback screen. |
 | P5 | Ready-made feedback messages (3 per type) live in `FeedbackController` (step 6 returns them). | The SD returns readyMadeMessages from the system. |
 | P5 | Trainer progress view reuses `ProgressScreen` with `onSetGoal = null` (no goal link, no "Record weight"). | One screen for UC-05; privacy by role. |
+| P6 | `Member.assignTrainer` closes the old assignment with `close(today)` (SD uc08b), not on the new start date. | Follows the SD. |
+| P6 | UC-08 6a: once a selected trainer is refused (absent or full), the confirmed trainer counts as a substitute and a reason is required and stored in `TrainerAssignment.reason`. | "The Admin selects a substitute and the reason is recorded." |
+| P6 | UC-12 2b message uses `getStatusText()`: membership status for members, account status for trainers, found with `findMemberById`/`findTrainer` (no type check). | The SD shows the status on refusal. |
+| P6 | UC-09: CANCEL is allowed only when BR-5 offers it; SUSPEND/CANCEL need a reason; step 8 shows the refund due (CANCEL) or the charge (RENEW). Freeze pushes the end date, so a later CANCEL refunds the unused share of the longer period. | Rules shown before confirming; BR-6/BR-8 as written. |
+| P6 | UC-10 cancel (3a) marks the entry CANCELLED (kept in the timetable, shown struck through) instead of `removeEntry`. | Keeps history; cancelled entries never clash (BR-16). |
+| P6 | UC-11: each `generateReport` adds a new report to `Admin.reports` (history saved); `exportReport(format)` exports the last generated one to `exports/<type>_<id>.csv/.txt`. Attendance report ignores the member filters (it counts every visit). Trainer workload lists all trainers (any status). | Appendix A signature; simple filters. |
+| P6 | Screenshot clipping of form labels is an off-screen rendering artifact; live label widths equal their preferred widths (checked). `Form` labels also get min size = preferred and full-width rows carry no weight. | Avoid chasing a non-bug. |
 
 ## Known gaps / notes
 - After changing the Seeder, delete `data/gymsync.db` so the demo data is rebuilt.
 - "Register as new member" on the login screen and all home-screen buttons are disabled until their use case is built (Phases 4–6).
 - Abandoned DRAFT goals/workouts/meals/plans and unsent feedback stay in memory until restart; `UserStore` does not save them.
-- `PlanCatalog.removePlan` does not check whether memberships still use the plan; a removed plan in use would break the next load. UC-09 3a (Phase 6) must refuse removing a plan that is in use.
-- `Membership.applyAction(CHANGE_PLAN, ...)` only checks BR-5; the plan itself is set with `changePlan(plan)`. Check against uc09 .puml in Phase 6.
+- Not done (Should, not drawn): UC-08 4a "pending assignment" (only a message), UC-09 3a "edit plan" (add/remove only), UC-11 6c (large reports), UC-12 2b "approve an exception". UC-09 11a / UC-08 9a are covered by `retryFailed()`.
 - Not done (Should, not drawn): UC-03 8a / UC-04 12b "saving fails → keep draft", UC-05 4a "no records → links", UC-05 8a PDF export (out of scope), UC-01 9a is covered by `retryFailed()`.
 - Not done (Should, not drawn): UC-06 10a (replace now / after current plan), UC-07 7a (save draft on cancel). UC-06 11a / UC-07 9a are covered by `retryFailed()`.
-- `TrainerAssignment.reason` has no setter; UC-08 6a (substitute reason) needs one — add to §11 in Phase 6.
 - Not stored (no field in the diagram): `Payment.markFailed(reason)`, `Refund.markPaid(transactionId)`, `suspend/cancel(reason)`.
-- Report `collectData()` bodies are TODO (Phase 6).

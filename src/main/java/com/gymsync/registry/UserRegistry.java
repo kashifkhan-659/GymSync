@@ -138,6 +138,20 @@ public class UserRegistry {
                 .findFirst().orElse(null);
     }
 
+    /** Every trainer, any status (UC-11 trainer workload, filters). */
+    public List<Trainer> getAllTrainers() {
+        return List.copyOf(trainers);
+    }
+
+    /** UC-12 2a: any person by ID, or part of the name, email or phone. */
+    public List<User> searchUsers(String keyword) {
+        String k = keyword.trim().toLowerCase();
+        return users.stream()
+                .filter(u -> k.isEmpty() || String.valueOf(u.getUserId()).equals(k) || u.getName().toLowerCase().contains(k)
+                        || u.getEmail().toLowerCase().contains(k) || u.getPhone().contains(k))
+                .toList();
+    }
+
     public void addTrainer(Trainer trainer) {
         trainers.add(trainer);
         users.add(trainer);

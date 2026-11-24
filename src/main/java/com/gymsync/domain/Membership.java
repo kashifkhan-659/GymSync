@@ -115,8 +115,15 @@ public class Membership {
         return List.copyOf(payments);
     }
 
+    /** The last APPROVED payment (the receipt; the one a refund goes back to), or null. */
     public Payment getLastPayment() {
-        return payments.isEmpty() ? null : payments.get(payments.size() - 1);
+        Payment last = null;
+        for (Payment p : payments) {
+            if (Payment.APPROVED.equals(p.getStatus())) {
+                last = p;
+            }
+        }
+        return last;
     }
 
     public List<String> getAvailableActions() {
@@ -185,12 +192,7 @@ public class Membership {
 
     /** BR-8: full refund within 7 days of start; later unused share minus 10% fee; never negative. */
     public double calculateRefund() {
-        Payment paid = null;
-        for (Payment p : payments) {
-            if (Payment.APPROVED.equals(p.getStatus())) {
-                paid = p;
-            }
-        }
+        Payment paid = getLastPayment();
         if (paid == null || startDate == null) {
             return 0;
         }

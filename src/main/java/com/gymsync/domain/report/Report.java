@@ -1,6 +1,7 @@
 package com.gymsync.domain.report;
 
 import com.gymsync.domain.Ids;
+import com.gymsync.domain.Member;
 import com.gymsync.registry.AttendanceRegistry;
 import com.gymsync.registry.UserRegistry;
 
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -56,6 +58,7 @@ public abstract class Report {
     private final List<String> columns = new ArrayList<>();
     private final List<List<String>> rows = new ArrayList<>();
     private final Map<String, Double> totals = new LinkedHashMap<>();
+    private final Map<String, Double> chart = new LinkedHashMap<>();
 
     protected Report(String reportType) {
         this.reportId = Ids.next("reports");
@@ -98,6 +101,7 @@ public abstract class Report {
         columns.clear();
         rows.clear();
         totals.clear();
+        chart.clear();
         collectData(users, attendance);
         generatedOn = LocalDateTime.now();
     }
@@ -145,6 +149,34 @@ public abstract class Report {
         totals.put(name, value);
     }
 
+    protected void addBar(String label, double value) {
+        chart.merge(label, value, Double::sum);
+    }
+
+    /** Members that pass the filters: memberGroup (ALL / ACTIVE / INACTIVE), planId and trainerId (0 = all). */
+    protected List<Member> filteredMembers(UserRegistry users) {
+        return users.getAllMembers().stream()
+                .filter(m -> ALL.equals(memberGroup) || memberGroup == null
+                        || (ACTIVE.equals(memberGroup) == (m.getActiveMembership() != null)))
+                .filter(m -> planId == 0 || m.getMemberships().stream().anyMatch(ms -> ms.getPlan().getPlanId() == planId))
+                .filter(m -> trainerId == 0 || (m.getCurrentTrainer() != null && m.getCurrentTrainer().getUserId() == trainerId))
+                .toList();
+    }
+
+    protected boolean inRange(LocalDate date) {
+        return date != null && !date.isBefore(startDate) && !date.isAfter(endDate);
+    }
+
+    /** Whole numbers with thousands separators, e.g. "11,000". */
+    protected static String amount(double value) {
+        return String.format(Locale.US, "%,.0f", value);
+    }
+
+    // addition (§11.5): the bar chart shown with the table
+    public Map<String, Double> getChart() {
+        return new LinkedHashMap<>(chart);
+    }
+
     // addition (§11.5): getters for the result
     public List<String> getColumns() {
         return List.copyOf(columns);
@@ -155,7 +187,7 @@ public abstract class Report {
     }
 
     public Map<String, Double> getTotals() {
-        return Map.copyOf(totals);
+        return new LinkedHashMap<>(totals);
     }
 
     // addition (§11.4): getters for display and persistence
