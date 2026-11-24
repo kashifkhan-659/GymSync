@@ -9,6 +9,7 @@ import com.gymsync.domain.User;
 import com.gymsync.ui.admin.AdminHome;
 import com.gymsync.ui.common.InboxScreen;
 import com.gymsync.ui.member.MemberHome;
+import com.gymsync.ui.member.RegisterScreen;
 import com.gymsync.ui.trainer.TrainerHome;
 
 import javax.swing.JCheckBoxMenuItem;
@@ -19,6 +20,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.util.Map;
 import java.util.function.Function;
@@ -31,13 +33,12 @@ public class MainFrame extends JFrame {
 
     private static final String LOGIN = "login";
     private static final String HOME = "home";
+    private static final String REGISTER = "register";
 
     /** Polymorphism at the UI boundary: getRole() picks the home screen from this map, no type checks. */
-    private final Map<String, Function<User, JComponent>> homes = Map.of(
-            Member.ROLE, MemberHome::new,
-            Trainer.ROLE, TrainerHome::new,
-            Admin.ROLE, AdminHome::new);
+    private final Map<String, Function<User, JComponent>> homes;
 
+    private final AppContext context;
     private final SessionController session;
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
@@ -47,8 +48,13 @@ public class MainFrame extends JFrame {
 
     public MainFrame(AppContext context) {
         super("GymSync");
+        this.context = context;
+        homes = Map.of(
+                Member.ROLE, user -> new MemberHome(context, user),
+                Trainer.ROLE, TrainerHome::new,
+                Admin.ROLE, AdminHome::new);
         session = context.newSessionController();
-        loginPanel = new LoginPanel(session, this::showHome);
+        loginPanel = new LoginPanel(session, this::showHome, this::showRegister);
         root.add(loginPanel, LOGIN);
         setContentPane(root);
         setJMenuBar(menuBar());
@@ -65,9 +71,28 @@ public class MainFrame extends JFrame {
         setTitle("GymSync - " + user.getName());
     }
 
+    /** UC-01 from the login screen. Done (or leaving after the account was created) opens the member's home. */
+    private void showRegister() {
+        JPanel holder = new JPanel(new BorderLayout());
+        Runnable leave = () -> {
+            root.remove(holder);
+            User user = session.getCurrentUser();
+            if (user == null) {
+                cards.show(root, LOGIN);
+            } else {
+                showHome(user);
+            }
+        };
+        holder.add(new RegisterScreen(context.newRegistrationController(), true, leave, leave), BorderLayout.NORTH);
+        root.add(holder, REGISTER);
+        cards.show(root, REGISTER);
+    }
+
     private void logout() {
         session.logout();
-        root.remove(home);
+        if (home != null) {
+            root.remove(home);
+        }
         home = null;
         loginPanel.clear();
         cards.show(root, LOGIN);

@@ -1,5 +1,7 @@
 package com.gymsync.ui;
 
+import com.gymsync.controller.GymSyncException;
+
 import javax.swing.JOptionPane;
 import java.awt.Component;
 
@@ -17,5 +19,14 @@ public final class Dialogs {
 
     public static void info(Component parent, String message) {
         JOptionPane.showMessageDialog(parent, message, "GymSync", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    /** Runs one controller call; a GymSyncException (a "break" frame) is shown as an error. */
+    public static void attempt(Component parent, Runnable action) {
+        try {
+            action.run();
+        } catch (GymSyncException e) {
+            error(parent, e.getMessage());
+        }
     }
 }

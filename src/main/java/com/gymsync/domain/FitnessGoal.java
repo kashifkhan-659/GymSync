@@ -78,6 +78,21 @@ public class FitnessGoal {
         };
     }
 
+    /**
+     * addition (§11.5): UC-02 6b, the safest target the BR-10 limits allow by the target date
+     * (weight loss 1 kg/week, muscle gain 0.5 kg/week, at most 7 workouts per week). Other types: unchanged.
+     */
+    public double getSuggestedTarget() {
+        double weeks = ChronoUnit.DAYS.between(createdOn, targetDate) / 7.0;
+        double suggested = switch (goalType) {
+            case WEIGHT_LOSS -> startValue - MAX_LOSS_PER_WEEK * weeks;
+            case MUSCLE_GAIN -> startValue + MAX_GAIN_PER_WEEK * weeks;
+            case WORKOUTS_PER_WEEK -> Math.min(targetValue, MAX_WORKOUTS_PER_WEEK);
+            default -> targetValue;
+        };
+        return Math.round(suggested * 10) / 10.0;
+    }
+
     /** Becomes ACTIVE; an unrealistic goal the member kept is flagged for the trainer (UC-02 6b). */
     public void activate() {
         status = ACTIVE;

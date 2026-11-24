@@ -1,6 +1,12 @@
 package com.gymsync.app;
 
+import com.gymsync.controller.GoalController;
+import com.gymsync.controller.MealController;
+import com.gymsync.controller.ProgressController;
+import com.gymsync.controller.RegistrationController;
 import com.gymsync.controller.SessionController;
+import com.gymsync.controller.WorkoutController;
+import com.gymsync.domain.Member;
 import com.gymsync.persistence.AttendanceStore;
 import com.gymsync.persistence.NotificationStore;
 import com.gymsync.persistence.Database;
@@ -67,6 +73,33 @@ public class AppContext {
 
     public SessionController newSessionController() {
         return new SessionController(users, session, paymentGateway, notifier);
+    }
+
+    /** For a new user (nobody logged in) or a logged-in member buying a membership. */
+    public RegistrationController newRegistrationController() {
+        Member member = session.getUser() == null ? null : currentMember();
+        return new RegistrationController(member, session, users, planCatalog, paymentGateway, notifier);
+    }
+
+    public GoalController newGoalController() {
+        return new GoalController(currentMember(), users);
+    }
+
+    public WorkoutController newWorkoutController() {
+        return new WorkoutController(currentMember(), exerciseLibrary, users);
+    }
+
+    public MealController newMealController() {
+        return new MealController(currentMember(), foodCatalog, users);
+    }
+
+    public ProgressController newProgressController() {
+        return new ProgressController(currentMember(), attendance, users);
+    }
+
+    /** The logged-in member, looked up by id (architecture §5.4: never a cast). */
+    private Member currentMember() {
+        return users.findMemberById(session.getUser().getUserId());
     }
 
     public PlanCatalog getPlanCatalog() {

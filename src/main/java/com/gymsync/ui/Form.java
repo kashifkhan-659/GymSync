@@ -1,0 +1,88 @@
+package com.gymsync.ui;
+
+import com.gymsync.controller.GymSyncException;
+
+import javax.swing.BorderFactory;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
+/**
+ * A two-column form (label | field) for the use-case screens, plus "is it a number / a date" parsing.
+ * Screens hold no rules (architecture §10): parsing is the only checking done here.
+ */
+public class Form extends JPanel {
+
+    private final GridBagConstraints c = new GridBagConstraints();
+
+    public Form() {
+        super(new GridBagLayout());
+        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        c.insets = new Insets(4, 4, 4, 4);
+        c.anchor = GridBagConstraints.WEST;
+        c.gridy = 0;
+    }
+
+    public Form add(String label, JComponent field) {
+        c.gridx = 0;
+        c.gridwidth = 1;
+        c.weightx = 0;
+        c.fill = GridBagConstraints.NONE;
+        add(new JLabel(label), c);
+        c.gridx = 1;
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        add(field, c);
+        c.gridy++;
+        return this;
+    }
+
+    /** A component across both columns (buttons, messages, tables). */
+    public Form row(JComponent component) {
+        c.gridx = 0;
+        c.gridwidth = 2;
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        add(component, c);
+        c.gridy++;
+        return this;
+    }
+
+    public static JLabel title(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 18f));
+        label.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
+        return label;
+    }
+
+    public static double number(JTextField field, String name) {
+        try {
+            return Double.parseDouble(field.getText().trim());
+        } catch (NumberFormatException e) {
+            throw new GymSyncException("Enter a number for " + name + ".");
+        }
+    }
+
+    public static int whole(JTextField field, String name) {
+        try {
+            return Integer.parseInt(field.getText().trim());
+        } catch (NumberFormatException e) {
+            throw new GymSyncException("Enter a whole number for " + name + ".");
+        }
+    }
+
+    public static LocalDate date(JTextField field, String name) {
+        try {
+            return LocalDate.parse(field.getText().trim());
+        } catch (DateTimeParseException e) {
+            throw new GymSyncException("Enter " + name + " as yyyy-MM-dd, for example 2026-12-31.");
+        }
+    }
+}

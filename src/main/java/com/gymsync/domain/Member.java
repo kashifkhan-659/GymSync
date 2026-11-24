@@ -93,11 +93,19 @@ public class Member extends User {
                     .max().orElse(0);
             case FitnessGoal.ENDURANCE -> completedWorkoutsAfter(today.minusDays(30)).size();
             case FitnessGoal.WORKOUTS_PER_WEEK -> completedWorkoutsAfter(today.minusDays(7)).size();
-            default -> measurements.stream() // WEIGHT_LOSS, MUSCLE_GAIN: latest body weight
-                    .max(Comparator.comparing(BodyMeasurement::getDate))
-                    .map(BodyMeasurement::getWeight)
-                    .orElse(0.0);
+            default -> latestWeight(); // WEIGHT_LOSS, MUSCLE_GAIN
         };
+    }
+
+    /** Latest body weight; of two readings on the same day, the one recorded last. 0 when none. */
+    private double latestWeight() {
+        BodyMeasurement latest = null;
+        for (BodyMeasurement m : measurements) {
+            if (latest == null || !m.getDate().isBefore(latest.getDate())) {
+                latest = m;
+            }
+        }
+        return latest == null ? 0 : latest.getWeight();
     }
 
     public FitnessGoal createGoal(String goalType, double startValue, double targetValue, LocalDate targetDate) {

@@ -41,6 +41,11 @@ public class SessionController {
         session.end();
     }
 
+    /** The logged-in user, or null (e.g. after UC-01 registration logs the new member in). */
+    public User getCurrentUser() {
+        return session.getUser();
+    }
+
     public List<Notification> getInbox() {
         User user = session.getUser();
         return user == null ? List.of() : notifier.getNotificationsFor(user);

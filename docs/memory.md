@@ -51,7 +51,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 - [x] Phase 1 — Domain model + unit tests (39 tests; Appendix A domain + domain.report: 273/273 items match)
 - [x] Phase 2 — Registries, SQLite, seed data (48 tests; Appendix A domain + report + registry: 317/317)
 - [x] Phase 3 — Services, session, app shell (53 tests; Appendix A incl. service: 344/344; UI smoke: all 7 logins reach the right home)
-- [ ] Phase 4 — Member use cases UC-01…UC-05
+- [x] Phase 4 — Member use cases UC-01…UC-05 (71 tests; Appendix A incl. 5 controllers: 387/387; UI walk-through: register → 8a → pay → goal → workout → meal → progress)
 - [ ] Phase 5 — Trainer use cases UC-06, UC-07, UC-05 (1a)
 - [ ] Phase 6 — Admin use cases UC-08…UC-12
 - [ ] Phase 7 — Consistency check, polish, README, demo script
@@ -83,6 +83,13 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 | P3 | Home screen chosen by `Map<String, Function<User, JComponent>>` keyed by `getRole()` in `MainFrame`. The three homes are small, separate classes (sidebar of disabled buttons + welcome); each phase enables its buttons. | Polymorphism rule; no shared base class needed yet. |
 | P3 | Inbox opens in a `JOptionPane` dialog (Account > Inbox). Seeder sends two demo notifications (Ahmed: feedback; Ayesha: frozen). | Inbox is demonstrable on first run. |
 | P3 | `BarChartPanel`: one series, colour `#2a78d6` (validated against the FlatLaf light surface), rounded bar tops on a baseline, value in a hover tooltip, "max" label instead of numbers on every bar; uses plain `Graphics` (no cast to `Graphics2D`). | dataviz guidance; cast-free code for the Phase 7 audit. |
+| P4 | The `.puml` files are not in the repo; message order was taken from the sequence diagrams in `deliverables/Deliverable 5/I250812_I250574_F.pdf` (pages 21-38, vector text). | Same diagrams as the .puml sources. |
+| P4 | Domain exceptions (`IllegalArgumentException`/`IllegalStateException`) are caught in the controller and rethrown as `GymSyncException`; UI calls go through `Dialogs.attempt(...)`. UI parsing (`Form.number/whole/date`) also throws `GymSyncException`. | One error path to the user (architecture §5.2, §10). |
+| P4 | `Member.buildProgressSummary` calls `calculate()` (UC-03 weekly summary needs totals); UC-05 then calls `setVisitCount` + `calculate()` again, as drawn. | Both SDs hold; calculating twice is harmless. |
+| P4 | Body weight: the latest reading wins; two readings on the same day → the later one. | Bug found by the UC-05 flow test (`Stream.max` kept the first on a tie). |
+| P4 | UC-01 retry after 8a creates a new PENDING membership each attempt (as drawn: `addMembership` then `addPayment`); the failed one stays PENDING with a FAILED payment. | Follows the SD; history shows every attempt. |
+| P4 | ProgressScreen calls `viewGoalProgress()` right after `selectDateRange` (still SSD order) so the goal is always visible; the weight chart is a line (fitted range, 8px markers) because bars from zero hide an 85-88 kg trend. | Usability; dataviz: bars must start at zero. |
+| P4 | UI helpers `Form` (two-column form + parsing) and `Dialogs.attempt`; combo boxes read with `getItemAt(getSelectedIndex())`. | Less boilerplate across six screens; no casts. |
 
 ## Known gaps / notes
 - After changing the Seeder, delete `data/gymsync.db` so the demo data is rebuilt.
@@ -90,8 +97,8 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 - Abandoned DRAFT goals/workouts/meals/plans and unsent feedback stay in memory until restart; `UserStore` does not save them.
 - `PlanCatalog.removePlan` does not check whether memberships still use the plan; a removed plan in use would break the next load. UC-09 3a (Phase 6) must refuse removing a plan that is in use.
 - `Membership.applyAction(CHANGE_PLAN, ...)` only checks BR-5; the plan itself is set with `changePlan(plan)`. Check against uc09 .puml in Phase 6.
-- UC-02 6b "suggested safer target" has no method yet; Phase 4 must add one to architecture §11.
-- `ProgressSummary.getChartData` (§11.7) deferred to Phase 4.
+- Not done (Should, not drawn): UC-03 8a / UC-04 12b "saving fails → keep draft", UC-05 4a "no records → links", UC-05 8a PDF export (out of scope), UC-01 9a is covered by `retryFailed()`.
+- Trainer view of progress (UC-05 1a, `ProgressController.selectMemberProgress`) is Phase 5; `ProgressScreen` already takes `onSetGoal = null` to hide the member-only link.
 - `TrainerAssignment.reason` has no setter; UC-08 6a (substitute reason) needs one — add to §11 in Phase 6.
 - Not stored (no field in the diagram): `Payment.markFailed(reason)`, `Refund.markPaid(transactionId)`, `suspend/cancel(reason)`.
 - Report `collectData()` bodies are TODO (Phase 6).

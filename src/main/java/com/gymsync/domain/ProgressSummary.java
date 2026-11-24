@@ -1,8 +1,11 @@
 package com.gymsync.domain;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -19,6 +22,8 @@ public class ProgressSummary {
     public static final String CALORIES = "CALORIES";
     public static final String WEIGHT = "WEIGHT";
     public static final String VISITS = "VISITS";
+
+    private static final DateTimeFormatter LABEL = DateTimeFormatter.ofPattern("MM-dd");
 
     private LocalDate startDate;
     private LocalDate endDate;
@@ -67,6 +72,33 @@ public class ProgressSummary {
             case VISITS -> List.of(visitCount + " visits from " + startDate + " to " + endDate);
             default -> List.of();
         };
+    }
+
+    /**
+     * addition (§11.7): bars for one chart, in date order. Workouts and volume per week (label = the
+     * week's Monday), calories per day, weight per reading, visits as one bar.
+     */
+    public Map<String, Double> getChartData(String chartId) {
+        Map<LocalDate, Double> byDate = switch (chartId) {
+            case WORKOUTS -> workoutLogs.stream().collect(Collectors.groupingBy(w -> weekOf(w.getDate()),
+                    TreeMap::new, Collectors.summingDouble(w -> 1)));
+            case VOLUME -> workoutLogs.stream().collect(Collectors.groupingBy(w -> weekOf(w.getDate()),
+                    TreeMap::new, Collectors.summingDouble(WorkoutLog::getTotalVolume)));
+            case CALORIES -> caloriesPerDay();
+            case WEIGHT -> measurements.stream().collect(Collectors.toMap(BodyMeasurement::getDate,
+                    BodyMeasurement::getWeight, (a, b) -> b, TreeMap::new));
+            default -> new TreeMap<>();
+        };
+        Map<String, Double> bars = new LinkedHashMap<>();
+        byDate.forEach((date, value) -> bars.put(date.format(LABEL), value));
+        if (VISITS.equals(chartId)) {
+            bars.put("Visits", (double) visitCount);
+        }
+        return bars;
+    }
+
+    private static LocalDate weekOf(LocalDate date) {
+        return date.with(DayOfWeek.MONDAY);
     }
 
     private Map<LocalDate, Double> caloriesPerDay() {

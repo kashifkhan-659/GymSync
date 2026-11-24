@@ -16,21 +16,20 @@ import java.awt.GridLayout;
 import java.util.function.Consumer;
 
 /**
- * Email + password login (precondition of UC-02 to UC-12). "Register as new member" opens UC-01 in Phase 4.
+ * Email + password login (precondition of UC-02 to UC-12). "Register as new member" opens UC-01.
  */
 public class LoginPanel extends JPanel {
 
     private final JTextField email = new JTextField(24);
     private final JPasswordField password = new JPasswordField(24);
 
-    public LoginPanel(SessionController session, Consumer<User> onLogin) {
+    public LoginPanel(SessionController session, Consumer<User> onLogin, Runnable onRegister) {
         super(new GridBagLayout());
         JLabel title = new JLabel("GymSync");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 28f));
         JButton login = new JButton("Log in");
         JButton register = new JButton("Register as new member");
-        register.setEnabled(false);
-        register.setToolTipText("Coming with UC-01 (Phase 4)");
+        register.addActionListener(e -> onRegister.run());
 
         Runnable doLogin = () -> {
             try {

@@ -48,6 +48,14 @@ class FitnessGoalTest {
     }
 
     @Test
+    void suggestedTargetUsesTheWeeklyLimits() {
+        assertEquals(78, goal(FitnessGoal.WEIGHT_LOSS, 80, 70, today.plusWeeks(2)).getSuggestedTarget(), 0.01);
+        assertEquals(71, goal(FitnessGoal.MUSCLE_GAIN, 70, 75, today.plusWeeks(2)).getSuggestedTarget(), 0.01);
+        assertEquals(7, goal(FitnessGoal.WORKOUTS_PER_WEEK, 3, 9, today.plusWeeks(4)).getSuggestedTarget(), 0.01);
+        assertEquals(120, goal(FitnessGoal.STRENGTH, 100, 120, today.plusWeeks(4)).getSuggestedTarget(), 0.01);
+    }
+
+    @Test
     void percentCompleteIsClampedBetweenZeroAndHundred() {
         FitnessGoal loss = goal(FitnessGoal.WEIGHT_LOSS, 80, 70, today.plusWeeks(10));
         assertEquals(50, loss.getPercentComplete(75), 0.001);
