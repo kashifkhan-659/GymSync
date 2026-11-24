@@ -1,19 +1,19 @@
 package com.gymsync.app;
 
-import com.gymsync.domain.Admin;
-import com.gymsync.domain.Feedback;
-import com.gymsync.domain.FitnessGoal;
-import com.gymsync.domain.Food;
-import com.gymsync.domain.Member;
-import com.gymsync.domain.Membership;
-import com.gymsync.domain.Payment;
-import com.gymsync.domain.ScheduleEntry;
-import com.gymsync.domain.Trainer;
-import com.gymsync.domain.TrainingPlan;
-import com.gymsync.domain.User;
-import com.gymsync.domain.WorkoutLog;
-import com.gymsync.domain.report.Report;
-import com.gymsync.registry.UserRegistry;
+import com.gymsync.bl.domain.Admin;
+import com.gymsync.bl.domain.Feedback;
+import com.gymsync.bl.domain.FitnessGoal;
+import com.gymsync.bl.domain.Food;
+import com.gymsync.bl.domain.Member;
+import com.gymsync.bl.domain.Membership;
+import com.gymsync.bl.domain.Payment;
+import com.gymsync.bl.domain.ScheduleEntry;
+import com.gymsync.bl.domain.Trainer;
+import com.gymsync.bl.domain.TrainingPlan;
+import com.gymsync.bl.domain.User;
+import com.gymsync.bl.domain.WorkoutLog;
+import com.gymsync.bl.domain.report.Report;
+import com.gymsync.bl.registry.UserRegistry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

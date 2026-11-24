@@ -1,7 +1,7 @@
 package com.gymsync.ui.member;
 
-import com.gymsync.controller.GoalController;
-import com.gymsync.domain.FitnessGoal;
+import com.gymsync.bl.controller.GoalController;
+import com.gymsync.bl.domain.FitnessGoal;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;

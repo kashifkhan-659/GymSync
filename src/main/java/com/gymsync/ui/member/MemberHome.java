@@ -1,9 +1,9 @@
 package com.gymsync.ui.member;
 
 import com.gymsync.app.AppContext;
-import com.gymsync.controller.RegistrationController;
-import com.gymsync.domain.Membership;
-import com.gymsync.domain.Payment;
+import com.gymsync.bl.controller.RegistrationController;
+import com.gymsync.bl.domain.Membership;
+import com.gymsync.bl.domain.Payment;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
 import com.gymsync.ui.HomeScreen;

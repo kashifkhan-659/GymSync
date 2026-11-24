@@ -1,9 +1,9 @@
 package com.gymsync.ui.admin;
 
-import com.gymsync.controller.ScheduleController;
-import com.gymsync.domain.GymArea;
-import com.gymsync.domain.ScheduleEntry;
-import com.gymsync.domain.Trainer;
+import com.gymsync.bl.controller.ScheduleController;
+import com.gymsync.bl.domain.GymArea;
+import com.gymsync.bl.domain.ScheduleEntry;
+import com.gymsync.bl.domain.Trainer;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Theme;

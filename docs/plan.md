@@ -83,13 +83,13 @@ Then compare your classes with Appendix A line by line and list any differences.
 Read CLAUDE.md and docs/architecture.md section 6 (persistence) and §9, plus prd.md section 8.
 Implement:
 - src/main/resources/schema.sql exactly as in architecture §6.
-- persistence/Database (opens data/gymsync.db or a given path, runs schema.sql, transaction helper).
+- db/Database (opens data/gymsync.db or a given path, runs schema.sql, transaction helper).
 - One store per registry (UserStore, PlanStore, ExerciseStore, FoodStore, TimetableStore,
   AttendanceStore, NotificationStore) with loadAll(...) and saveAll(...) (snapshot save in one transaction).
 - The 6 registries from Appendix A with their operations, plus load() and save().
   UserRegistry keeps private typed lists so getAllMembers()/getActiveTrainers() need no casts.
 - Ids seeding after load; start-up order from architecture §6.
-- persistence/Seeder: if empty, create the demo data in prd.md §8 through normal domain methods,
+- db/Seeder: if empty, create the demo data in prd.md §8 through normal domain methods,
   then save(). Give Ahmed 6 weeks of workouts, meals, weights, visits, an active goal and an active plan.
 - app/AppContext(dbPath) wiring Database, stores and registries.
 Tests: save -> reload round trip for each registry using a temp DB file; seeder creates the 7 accounts.
@@ -106,7 +106,7 @@ Read CLAUDE.md, docs/architecture.md sections 7, 10 and 11, and prd.md sections 
 Implement:
 - service package: IPaymentGateway, PaymentGatewayAdapter, PaymentResult, INotificationService,
   NotificationAdapter, Notification (simulated, online flags, retryFailed, getNotificationsFor).
-- controller/GymSyncException and controller/SessionController (login, logout, getInbox, demo toggles).
+- bl/controller/GymSyncException and bl/controller/SessionController (login, logout, getInbox, demo toggles).
 - app/Session; AppContext creates adapters and exposes newXController() factory methods
   (add them as each controller is written).
 - ui: MainFrame (CardLayout, menu bar Account + Demo), LoginPanel (email, password, Login,

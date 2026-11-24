@@ -1,8 +1,8 @@
 package com.gymsync.ui.member;
 
-import com.gymsync.controller.MealController;
-import com.gymsync.domain.Food;
-import com.gymsync.domain.NutritionInfo;
+import com.gymsync.bl.controller.MealController;
+import com.gymsync.bl.domain.Food;
+import com.gymsync.bl.domain.NutritionInfo;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;

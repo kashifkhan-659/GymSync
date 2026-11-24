@@ -1,8 +1,8 @@
 package com.gymsync.ui.admin;
 
-import com.gymsync.controller.AttendanceController;
-import com.gymsync.domain.AttendanceRecord;
-import com.gymsync.domain.User;
+import com.gymsync.bl.controller.AttendanceController;
+import com.gymsync.bl.domain.AttendanceRecord;
+import com.gymsync.bl.domain.User;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;

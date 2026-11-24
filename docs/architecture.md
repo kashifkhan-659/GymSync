@@ -26,6 +26,10 @@ mvn package                 # target/gymsync.jar (shaded, runnable: java -jar ta
 
 ## 2. Layers and dependency rules
 
+Three layers, one top-level package each: **`com.gymsync.ui`** (UI), **`com.gymsync.bl`** (business logic:
+`bl.controller`, `bl.domain`, `bl.domain.report`, `bl.registry`, `bl.service`) and **`com.gymsync.db`** (data).
+The composition root that wires them is `com.gymsync.app` (`AppContext`, `Session`), started by the launcher `com.gymsync.App`.
+
 ```
  ┌───────────────────────────── ui (Swing) ─────────────────────────────┐
  │ LoginPanel, role home screens, one screen per use case               │
@@ -42,55 +46,58 @@ mvn package                 # target/gymsync.jar (shaded, runnable: java -jar ta
  │ Report + 5     │   └─────────┬──────────┘      │ adapters (simulated)   │
  └────────────────┘             │                 └─────────┬──────────────┘
                       ┌─────────▼─────────────────────────────▼───┐
-                      │ persistence: Database, *Store, Seeder, SQL │
+                      │ db: Database, *Store, Seeder, SQL          │
                       └────────────────────────────────────────────┘
 ```
 
 | Package | May use | Must never use |
 |---|---|---|
-| `ui` | `controller`; reads domain objects returned by controllers (getters only) | registries, stores, adapters, SQL, state-changing domain methods |
-| `controller` | `domain`, `registry`, `service` **interfaces** | Swing, SQL, adapter classes (one exception: `SessionController` gets the two adapters for the inbox and the demo toggles; it is not a use-case controller) |
-| `domain` (+ `domain.report`) | only `domain` and the JDK (`domain.report` may use `registry` read methods, as in the diagram: `generate(users, attendance)`) | ui, controller, persistence, service |
-| `registry` | `domain`, `persistence` | ui, controller |
-| `service` | `domain`, `persistence` (only `NotificationStore`) | ui, controller |
-| `persistence` | `domain`, JDBC | ui, controller |
+| `ui` | `bl.controller`; reads domain objects returned by controllers (getters only) | registries, stores, adapters, SQL, state-changing domain methods |
+| `bl.controller` | `bl.domain`, `bl.registry`, `bl.service` **interfaces** | Swing, SQL, adapter classes (one exception: `SessionController` gets the two adapters for the inbox and the demo toggles; it is not a use-case controller) |
+| `bl.domain` (+ `bl.domain.report`) | only `bl.domain` and the JDK (`bl.domain.report` may use `bl.registry` read methods, as in the diagram: `generate(users, attendance)`) | ui, bl.controller, db, bl.service |
+| `bl.registry` | `bl.domain`, `db` | ui, bl.controller |
+| `bl.service` | `bl.domain`, `db` (only `NotificationStore`) | ui, bl.controller |
+| `db` | `bl.domain`, JDBC | ui, bl.controller |
 | `app` (`App`, `AppContext`) | everything — it wires the objects | — |
 
 ## 3. Packages and classes
 
 ```
 src/main/java/com/gymsync/
-  App.java                       main(): FlatLaf setup, AppContext, MainFrame
+  App.java                       main(): theme, AppContext, MainFrame
   app/AppContext.java            composition root: Database, stores, registries, adapters; newXController() methods
   app/Session.java               the logged-in User
-  controller/                    RegistrationController, GoalController, WorkoutController, MealController,
+  bl/                            BUSINESS LOGIC LAYER
+  bl/controller/                 RegistrationController, GoalController, WorkoutController, MealController,
                                  ProgressController, PlanController, FeedbackController,
                                  TrainerAssignmentController, MembershipController, ScheduleController,
                                  ReportController, AttendanceController, SessionController, GymSyncException
-  domain/                        User, Member, Trainer, Admin,
+  bl/domain/                     User, Member, Trainer, Admin,
                                  MembershipPlan, Membership, Payment, Refund,
                                  FitnessGoal, BodyMeasurement, ProgressSummary,
                                  WorkoutLog, WorkoutEntry, Exercise,
                                  MealLog, MealItem, Food, NutritionInfo,
                                  TrainingPlan, PlanExercise, TrainerAssignment, Feedback,
                                  AttendanceRecord, ScheduleEntry, GymArea, Ids
-  domain/report/                 Report, MembershipReport, IncomeReport, AttendanceReport,
+  bl/domain/report/              Report, MembershipReport, IncomeReport, AttendanceReport,
                                  TrainerWorkloadReport, MemberActivityReport
-  registry/                      UserRegistry, PlanCatalog, ExerciseLibrary, FoodCatalog,
+  bl/registry/                   UserRegistry, PlanCatalog, ExerciseLibrary, FoodCatalog,
                                  AttendanceRegistry, Timetable
-  service/                       IPaymentGateway, PaymentGatewayAdapter, PaymentResult,
+  bl/service/                    IPaymentGateway, PaymentGatewayAdapter, PaymentResult,
                                  INotificationService, NotificationAdapter, Notification
-  persistence/                   Database, UserStore, PlanStore, ExerciseStore, FoodStore,
+  db/                            DATA LAYER: Database, UserStore, PlanStore, ExerciseStore, FoodStore,
                                  AttendanceStore, TimetableStore, NotificationStore, Seeder
-  ui/                            MainFrame, LoginPanel, Dialogs, Format (money/dates), BarChartPanel
+  ui/                            UI LAYER: MainFrame, LoginPanel, Theme, HomeScreen, Form, Dialogs,
+                                 Format (money/dates), BarChartPanel
   ui/member/                     MemberHome, RegisterScreen, SetGoalScreen, LogWorkoutScreen,
                                  LogMealScreen, ProgressScreen
   ui/trainer/                    TrainerHome, AssignPlanScreen, SendFeedbackScreen (+ reuses ProgressScreen)
   ui/admin/                      AdminHome, AssignTrainerScreen, MembershipsScreen, ScheduleScreen,
                                  ReportsScreen, FrontDeskScreen
   ui/common/                     InboxScreen
-src/main/resources/schema.sql
-src/test/java/com/gymsync/       domain/*Test, controller/*FlowTest
+  (every package has a one-line package-info.java)
+src/main/resources/schema.sql    read by db/Database at start-up
+src/test/java/com/gymsync/       bl/domain/*Test, bl/controller/*FlowTest, bl/registry, bl/service, app (persistence round trip)
 ```
 
 ## 4. Diagram → Java mapping rules
@@ -138,7 +145,7 @@ Rules for every controller:
 
 - **Load everything at start-up.** Each registry's `load()` reads its tables through its store and builds the object graph in memory. Data is small, and then all domain methods (`member.getActiveMembership()`, `trainer.getAssignedMembers()`) are plain Java, exactly as drawn.
 - **Snapshot save.** `registry.save()` runs one transaction that deletes the rows of the tables it owns and inserts its current objects again. No change tracking, no ORM. Fine for a few thousand rows. Foreign keys are declared in `schema.sql` for documentation, but `PRAGMA foreign_keys` stays **off** because tables are rewritten.
-- **IDs.** `domain/Ids.next("memberships")` gives the next id; the stores call `Ids.seed(table, maxId)` after loading. All three user tables share the sequence `"users"`, so a person ID is unique at the front desk. Child rows without an id in the diagram (WorkoutEntry, MealItem, PlanExercise) have no id column.
+- **IDs.** `bl/domain/Ids.next("memberships")` gives the next id; the stores call `Ids.seed(table, maxId)` after loading. All three user tables share the sequence `"users"`, so a person ID is unique at the front desk. Child rows without an id in the diagram (WorkoutEntry, MealItem, PlanExercise) have no id column.
 - **Users** use one table per concrete class (`members`, `trainers`, `admins`). Each loads straight into its own class — no role column, no type switch.
 - **Start-up order:** PlanCatalog → ExerciseLibrary → FoodCatalog → UserRegistry (needs plans, exercises, foods) → Timetable (needs trainers) → AttendanceRegistry (needs users) → NotificationAdapter (needs users) → `retryFailed()`.
 - **Seeder:** if `members` is empty after `schema.sql`, `Seeder` builds the demo data from PRD §8 **using the normal domain methods** (e.g. `member.addMembership(plan)`), then calls every `save()`.
@@ -238,7 +245,7 @@ notifications(id PK, user_id, message, channel, sent_time, status, is_read DEFAU
 
 The diagram stays the source of truth. Code may add **only** these, each with a short comment `// addition: <reason>`. Anything else needed → add it here first and note it in the decision log in `memory.md`.
 
-1. **App wiring:** `App`, `AppContext`, `Session`, `GymSyncException`, package `persistence` (D5: "Database access is placed behind the registry classes. It is not drawn.").
+1. **App wiring:** `App`, `AppContext`, `Session`, `GymSyncException`, package `db` (D5: "Database access is placed behind the registry classes. It is not drawn.").
 2. **SessionController:** `login(email, password) : User` (uses `User.checkPassword`), `logout()`, `getInbox() : List<Notification>`, `setPaymentGatewayOnline(boolean)`, `setNotificationsOnline(boolean)`. Reason: "logged in" precondition of UC-02…UC-12, inbox and demo toggles.
 3. **Registries:** constructor taking its store, `load()`, `save()`. `UserRegistry`: private typed lists + `findMemberById(id)`, `findAdmin(id)`, `findByEmail(email)`, `addTrainer/addAdmin` (seeding). `findMember(keyword)` matches ID, name, email or phone. `UserRegistry`, `Timetable` and `AttendanceRegistry` constructors also take lookup functions (`planCatalog::findPlan`, `users::findTrainer`, ...) for the registries loaded before them, so registries never reference each other. `Timetable.addArea(areaName, capacity)` (seeding).
 4. **Domain:** getters for display and persistence; a second "restore" constructor per class used only by stores (`Report.restore(...)`, a static factory, because the subclass is picked by type); package-private `attach(part)` on each whole, called by the part's restore constructor; `Ids`; status constants.
@@ -249,7 +256,7 @@ The diagram stays the source of truth. Code may add **only** these, each with a 
 8b. **Controller wiring (Phase 4):** a controller that must `save()` a registry it has no association with gets it as a constructor parameter (`GoalController`, `WorkoutController`, `MealController`, `ProgressController` take `UserRegistry`). `RegistrationController` also gets `Session` (step 4 "logs the member in") and is built with `member = null` for a new user. `SessionController.getCurrentUser()` (the UI opens the new member's home after registering). `FitnessGoal.getSuggestedTarget()` (UC-02 6b, Information Expert, BR-10 limits). Constants for SSD parameter values: `WorkoutController.FROM_PLAN/CUSTOM`, `GoalController.GOAL_TYPES`, `MealController.MEAL_TYPES`, `RegistrationController.PAYMENT_METHODS`.
 8c. **Controller wiring (Phase 5):** `PlanController` and `FeedbackController` take `UserRegistry` for `save()`. `ProgressController(member, trainer, ...)` keeps a `trainer` (null in the member's view) for `selectMemberProgress(memberId)` (UC-05 1a); `recordWeight` is refused in the trainer view. Lists the screens need: `PlanController.getAssignedMembers()/getExercises()`, `ProgressController.getAssignedMembers()`, `FeedbackController.getReadyMadeMessages()` (step 6). Multi-value getters: `PlanController.getMember()/getGoal()/getRecentProgress()/getCurrentPlan()`, `FeedbackController.getGoal()`. Constants `PlanController.PLAN_TYPES/PLAN_SOURCES`, `FeedbackController.TOPICS/TYPES`.
 8d. **Phase 6 (admin):** `TrainerAssignment.setReason(reason)` and `TrainerAssignmentController.setSubstituteReason(reason)` (UC-08 6a: a reason is required once a choice was refused), `isPresentToday(t)`, `getAlternatives()`, `getGoal()`, `getCurrentTrainer()`. `AttendanceController.getRecord()`, `getStatusText()` (membership or trainer status, looked up by id), `searchPeople(keyword)` (2a) with `UserRegistry.searchUsers(keyword)`. `MembershipController(users, planCatalog, gateway, notifier)`: `getAvailableActions()`, `getPlans()`, `selectNewPlan(planId)` (CHANGE_PLAN: `applyAction` checks BR-5, then the controller calls `changePlan`), `getRefund()`, `addPlan`/`removePlan` (3a; refused while a membership uses the plan). `ScheduleController`: `cancelEntry(entryId)` (3a, via `Timetable.findEntry`), `viewWeek(date)`, `getTrainers()`, `getAreas()` (via `Timetable.getAreas()`); constants `NONE`, `WEEKLY_4`. `ReportController(admin, users, attendance, planCatalog)`: the admin keeps the report history; `getPlans()`, `getTrainers()` (via `UserRegistry.getAllTrainers()`). `Report`: chart result (`addBar`, `getChart()`), helpers `filteredMembers(users)`, `inRange(date)`, `amount(x)`. `Payment.getMembership()`. `Membership.getLastPayment()` returns the last APPROVED payment.
-9. **Adapters:** `setOnline(boolean)`, `NotificationAdapter.load()`, `save()`, `getNotificationsFor(user)`, `retryFailed()`, private `authorize/refund/send` that log. `NotificationAdapter` constructor takes `NotificationStore` + a user lookup (`users::findUser`). `Notification` has a restore constructor and getters (as §11.4). `NotificationStore` is the one `persistence` class that imports `service` (it stores `Notification`). `Seeder` takes `INotificationService` to send the demo inbox messages. **Inbox (UI polish pass):** `Notification.read` + `markRead()` / `isRead()` (column `notifications.is_read`, default 0; `Database` adds the column to older files with `ALTER TABLE`), `NotificationAdapter.markRead(n)`; `NotificationAdapter.setOnline(true)` calls `retryFailed()`; `isOnline()` on both adapters. `SessionController`: `login` calls `retryFailed()`, `isPaymentGatewayOnline()`, `isNotificationsOnline()`, `markRead(n)` (only the receiver's own messages).
+9. **Adapters:** `setOnline(boolean)`, `NotificationAdapter.load()`, `save()`, `getNotificationsFor(user)`, `retryFailed()`, private `authorize/refund/send` that log. `NotificationAdapter` constructor takes `NotificationStore` + a user lookup (`users::findUser`). `Notification` has a restore constructor and getters (as §11.4). `NotificationStore` is the one `db` class that imports `service` (it stores `Notification`). `Seeder` takes `INotificationService` to send the demo inbox messages. **Inbox (UI polish pass):** `Notification.read` + `markRead()` / `isRead()` (column `notifications.is_read`, default 0; `Database` adds the column to older files with `ALTER TABLE`), `NotificationAdapter.markRead(n)`; `NotificationAdapter.setOnline(true)` calls `retryFailed()`; `isOnline()` on both adapters. `SessionController`: `login` calls `retryFailed()`, `isPaymentGatewayOnline()`, `isNotificationsOnline()`, `markRead(n)` (only the receiver's own messages).
 
 ---
 

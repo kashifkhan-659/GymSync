@@ -1,6 +1,6 @@
 package com.gymsync.ui.common;
 
-import com.gymsync.service.Notification;
+import com.gymsync.bl.service.Notification;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
 

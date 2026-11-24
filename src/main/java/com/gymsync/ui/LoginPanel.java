@@ -1,9 +1,9 @@
 package com.gymsync.ui;
 
 import com.formdev.flatlaf.FlatClientProperties;
-import com.gymsync.controller.GymSyncException;
-import com.gymsync.controller.SessionController;
-import com.gymsync.domain.User;
+import com.gymsync.bl.controller.GymSyncException;
+import com.gymsync.bl.controller.SessionController;
+import com.gymsync.bl.domain.User;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;

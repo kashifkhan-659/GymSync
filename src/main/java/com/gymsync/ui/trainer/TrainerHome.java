@@ -1,8 +1,8 @@
 package com.gymsync.ui.trainer;
 
 import com.gymsync.app.AppContext;
-import com.gymsync.controller.ProgressController;
-import com.gymsync.domain.Member;
+import com.gymsync.bl.controller.ProgressController;
+import com.gymsync.bl.domain.Member;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.HomeScreen;

@@ -1,6 +1,6 @@
 package com.gymsync.ui;
 
-import com.gymsync.controller.GymSyncException;
+import com.gymsync.bl.controller.GymSyncException;
 
 import javax.swing.JOptionPane;
 import java.awt.Component;

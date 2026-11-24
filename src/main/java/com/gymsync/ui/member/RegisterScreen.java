@@ -1,9 +1,9 @@
 package com.gymsync.ui.member;
 
 import com.formdev.flatlaf.FlatClientProperties;
-import com.gymsync.controller.RegistrationController;
-import com.gymsync.domain.MembershipPlan;
-import com.gymsync.domain.Payment;
+import com.gymsync.bl.controller.RegistrationController;
+import com.gymsync.bl.domain.MembershipPlan;
+import com.gymsync.bl.domain.Payment;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;

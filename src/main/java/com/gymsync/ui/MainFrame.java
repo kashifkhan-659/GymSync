@@ -1,11 +1,11 @@
 package com.gymsync.ui;
 
 import com.gymsync.app.AppContext;
-import com.gymsync.controller.SessionController;
-import com.gymsync.domain.Admin;
-import com.gymsync.domain.Member;
-import com.gymsync.domain.Trainer;
-import com.gymsync.domain.User;
+import com.gymsync.bl.controller.SessionController;
+import com.gymsync.bl.domain.Admin;
+import com.gymsync.bl.domain.Member;
+import com.gymsync.bl.domain.Trainer;
+import com.gymsync.bl.domain.User;
 import com.gymsync.ui.admin.AdminHome;
 import com.gymsync.ui.common.InboxScreen;
 import com.gymsync.ui.member.MemberHome;

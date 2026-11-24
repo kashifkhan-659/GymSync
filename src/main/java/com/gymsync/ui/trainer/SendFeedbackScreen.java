@@ -1,11 +1,11 @@
 package com.gymsync.ui.trainer;
 
-import com.gymsync.controller.FeedbackController;
-import com.gymsync.controller.GymSyncException;
-import com.gymsync.domain.Feedback;
-import com.gymsync.domain.FitnessGoal;
-import com.gymsync.domain.Member;
-import com.gymsync.domain.ProgressSummary;
+import com.gymsync.bl.controller.FeedbackController;
+import com.gymsync.bl.controller.GymSyncException;
+import com.gymsync.bl.domain.Feedback;
+import com.gymsync.bl.domain.FitnessGoal;
+import com.gymsync.bl.domain.Member;
+import com.gymsync.bl.domain.ProgressSummary;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;

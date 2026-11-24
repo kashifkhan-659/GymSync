@@ -1,11 +1,11 @@
 package com.gymsync.ui.admin;
 
-import com.gymsync.controller.MembershipController;
-import com.gymsync.domain.Member;
-import com.gymsync.domain.Membership;
-import com.gymsync.domain.MembershipPlan;
-import com.gymsync.domain.Payment;
-import com.gymsync.domain.Refund;
+import com.gymsync.bl.controller.MembershipController;
+import com.gymsync.bl.domain.Member;
+import com.gymsync.bl.domain.Membership;
+import com.gymsync.bl.domain.MembershipPlan;
+import com.gymsync.bl.domain.Payment;
+import com.gymsync.bl.domain.Refund;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;

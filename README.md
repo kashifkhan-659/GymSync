@@ -51,12 +51,12 @@ The IDs are what the front desk scans. The **Demo** menu simulates the external 
 src/main/java/com/gymsync/
   App.java                     entry point (FlatLaf, AppContext, MainFrame)
   app/                         AppContext (composition root, controller factories), Session
-  controller/                  12 use-case controllers (one public method per SSD event) + SessionController
-  domain/                      User, Member, Trainer, Admin and the other domain classes (Information Experts)
-  domain/report/               Report and its 5 subclasses
-  registry/                    6 Pure Fabrication registries (load everything, snapshot save)
-  service/                     IPaymentGateway, INotificationService and their simulated adapters
-  persistence/                 Database (SQLite), one store per registry, Seeder (demo data)
+  bl/controller/                  12 use-case controllers (one public method per SSD event) + SessionController
+  bl/domain/                      User, Member, Trainer, Admin and the other domain classes (Information Experts)
+  bl/domain/report/               Report and its 5 subclasses
+  bl/registry/                    6 Pure Fabrication registries (load everything, snapshot save)
+  bl/service/                     IPaymentGateway, INotificationService and their simulated adapters
+  db/                 Database (SQLite), one store per registry, Seeder (demo data)
   ui/                          MainFrame, LoginPanel, shared Swing helpers; ui/member|trainer|admin|common screens
 src/main/resources/schema.sql  database schema
 src/test/java/com/gymsync/     domain unit tests, one flow test per use case, persistence and adapter tests
@@ -69,16 +69,16 @@ deliverables/                  D3, D4, D5 PDFs
 
 | Principle / pattern | Where |
 |---|---|
-| Encapsulation | All fields private (protected only where the diagram shows `#`, e.g. [User](src/main/java/com/gymsync/domain/User.java)); lists returned as read-only copies; state changes only through named operations such as `Membership.freeze`, `FitnessGoal.markReplaced` |
-| Abstraction | abstract [User](src/main/java/com/gymsync/domain/User.java), abstract [Report](src/main/java/com/gymsync/domain/report/Report.java), interfaces [IPaymentGateway](src/main/java/com/gymsync/service/IPaymentGateway.java), [INotificationService](src/main/java/com/gymsync/service/INotificationService.java) |
-| Inheritance | `Member`/`Trainer`/`Admin extends User`; five reports `extends Report` (e.g. [IncomeReport](src/main/java/com/gymsync/domain/report/IncomeReport.java)); the adapters implement the interfaces |
-| Polymorphism | `canCheckIn()` called on a `User` in [AttendanceController.scanId](src/main/java/com/gymsync/controller/AttendanceController.java); `Report.generate()` calls the abstract `collectData()`; `Report.create(type)` picks the subclass from a map; [MainFrame](src/main/java/com/gymsync/ui/MainFrame.java) picks the home screen from a map keyed by `getRole()`. No `instanceof` and no `if`/`switch` on type anywhere ([consistency report §3](docs/consistency-report.md)) |
-| Controller | the 12 classes in [controller/](src/main/java/com/gymsync/controller/), e.g. [RegistrationController](src/main/java/com/gymsync/controller/RegistrationController.java); step numbers of the sequence diagrams are commented in each method |
-| Creator | [Member](src/main/java/com/gymsync/domain/Member.java) creates Membership, FitnessGoal, WorkoutLog, MealLog, TrainerAssignment, ProgressSummary; Membership → Payment → Refund; WorkoutLog → WorkoutEntry; MealLog → MealItem; [Trainer](src/main/java/com/gymsync/domain/Trainer.java) → TrainingPlan, Feedback; TrainingPlan → PlanExercise; registries create what they hold |
+| Encapsulation | All fields private (protected only where the diagram shows `#`, e.g. [User](src/main/java/com/gymsync/bl/domain/User.java)); lists returned as read-only copies; state changes only through named operations such as `Membership.freeze`, `FitnessGoal.markReplaced` |
+| Abstraction | abstract [User](src/main/java/com/gymsync/bl/domain/User.java), abstract [Report](src/main/java/com/gymsync/bl/domain/report/Report.java), interfaces [IPaymentGateway](src/main/java/com/gymsync/bl/service/IPaymentGateway.java), [INotificationService](src/main/java/com/gymsync/bl/service/INotificationService.java) |
+| Inheritance | `Member`/`Trainer`/`Admin extends User`; five reports `extends Report` (e.g. [IncomeReport](src/main/java/com/gymsync/bl/domain/report/IncomeReport.java)); the adapters implement the interfaces |
+| Polymorphism | `canCheckIn()` called on a `User` in [AttendanceController.scanId](src/main/java/com/gymsync/bl/controller/AttendanceController.java); `Report.generate()` calls the abstract `collectData()`; `Report.create(type)` picks the subclass from a map; [MainFrame](src/main/java/com/gymsync/ui/MainFrame.java) picks the home screen from a map keyed by `getRole()`. No `instanceof` and no `if`/`switch` on type anywhere ([consistency report §3](docs/consistency-report.md)) |
+| Controller | the 12 classes in [bl/controller/](src/main/java/com/gymsync/bl/controller/), e.g. [RegistrationController](src/main/java/com/gymsync/bl/controller/RegistrationController.java); step numbers of the sequence diagrams are commented in each method |
+| Creator | [Member](src/main/java/com/gymsync/bl/domain/Member.java) creates Membership, FitnessGoal, WorkoutLog, MealLog, TrainerAssignment, ProgressSummary; Membership → Payment → Refund; WorkoutLog → WorkoutEntry; MealLog → MealItem; [Trainer](src/main/java/com/gymsync/bl/domain/Trainer.java) → TrainingPlan, Feedback; TrainingPlan → PlanExercise; registries create what they hold |
 | Information Expert | `Membership.calculateRefund()`, `MembershipPlan.calculateEndDate()`, `WorkoutEntry.getVolume()`, `Food.getNutritionFor()`, `FitnessGoal.getPercentComplete()`, `ScheduleEntry.clashesWith()`, `Trainer.hasCapacity()`, `AttendanceRecord.calculateDuration()` |
-| Pure Fabrication | the 6 classes in [registry/](src/main/java/com/gymsync/registry/) and the stores in [persistence/](src/main/java/com/gymsync/persistence/) |
+| Pure Fabrication | the 6 classes in [bl/registry/](src/main/java/com/gymsync/bl/registry/) and the stores in [db/](src/main/java/com/gymsync/db/) |
 | Indirection, Protected Variations | controllers use only `IPaymentGateway` / `INotificationService`; [AppContext](src/main/java/com/gymsync/app/AppContext.java) is the only place the adapters are created |
-| Low Coupling, High Cohesion | the layer rules in `docs/architecture.md` §2: UI → controllers → domain/registries/service interfaces; SQL only in `persistence` |
+| Low Coupling, High Cohesion | the layer rules in `docs/architecture.md` §2: `ui` → `bl` (controllers → domain, registries, service interfaces) → `db`; SQL only in `db` |
 
 ## Checks
 

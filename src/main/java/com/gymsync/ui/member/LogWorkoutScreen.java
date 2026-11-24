@@ -1,8 +1,8 @@
 package com.gymsync.ui.member;
 
-import com.gymsync.controller.WorkoutController;
-import com.gymsync.domain.Exercise;
-import com.gymsync.domain.ProgressSummary;
+import com.gymsync.bl.controller.WorkoutController;
+import com.gymsync.bl.domain.Exercise;
+import com.gymsync.bl.domain.ProgressSummary;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;

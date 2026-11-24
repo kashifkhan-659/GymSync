@@ -1,11 +1,11 @@
 package com.gymsync.ui.admin;
 
-import com.gymsync.controller.TrainerAssignmentController;
-import com.gymsync.domain.FitnessGoal;
-import com.gymsync.domain.Member;
-import com.gymsync.domain.Trainer;
-import com.gymsync.domain.TrainerAssignment;
-import com.gymsync.domain.User;
+import com.gymsync.bl.controller.TrainerAssignmentController;
+import com.gymsync.bl.domain.FitnessGoal;
+import com.gymsync.bl.domain.Member;
+import com.gymsync.bl.domain.Trainer;
+import com.gymsync.bl.domain.TrainerAssignment;
+import com.gymsync.bl.domain.User;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Theme;

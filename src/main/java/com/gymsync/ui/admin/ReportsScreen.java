@@ -1,9 +1,9 @@
 package com.gymsync.ui.admin;
 
-import com.gymsync.controller.ReportController;
-import com.gymsync.domain.MembershipPlan;
-import com.gymsync.domain.Trainer;
-import com.gymsync.domain.report.Report;
+import com.gymsync.bl.controller.ReportController;
+import com.gymsync.bl.domain.MembershipPlan;
+import com.gymsync.bl.domain.Trainer;
+import com.gymsync.bl.domain.report.Report;
 import com.gymsync.ui.BarChartPanel;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
