@@ -34,6 +34,7 @@ public class SessionController {
             throw new GymSyncException("Wrong email or password. Check both and try again.");
         }
         session.start(user);
+        notifier.retryFailed(); // messages that failed earlier are delivered before the inbox is opened
         return user;
     }
 
@@ -56,8 +57,26 @@ public class SessionController {
         paymentGateway.setOnline(online);
     }
 
-    // addition (§11.2): Demo menu toggle
+    // addition (§11.2): Demo menu toggle; switching back online sends the FAILED messages
     public void setNotificationsOnline(boolean online) {
         notifier.setOnline(online);
+    }
+
+    // addition (§11.2): the Demo menu and header show the real state (online at every start)
+    public boolean isPaymentGatewayOnline() {
+        return paymentGateway.isOnline();
+    }
+
+    // addition (§11.2)
+    public boolean isNotificationsOnline() {
+        return notifier.isOnline();
+    }
+
+    // addition (§11.2): the inbox marks a message read when the receiver opens it
+    public void markRead(Notification notification) {
+        User user = session.getUser();
+        if (user != null && notification.getRecipient().getUserId() == user.getUserId()) {
+            notifier.markRead(notification);
+        }
     }
 }

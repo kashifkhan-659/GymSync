@@ -6,6 +6,7 @@ import com.gymsync.domain.NutritionInfo;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -51,7 +52,7 @@ public class LogMealScreen extends JPanel {
         JButton search = new JButton("Search");
         JButton newFood = new JButton("New food...");
         JButton add = new JButton("Add food");
-        JButton confirm = new JButton("Confirm meal");
+        JButton confirm = Theme.primary(new JButton("Confirm meal"));
         JScrollPane listPane = new JScrollPane(foodList);
         listPane.setPreferredSize(new Dimension(320, 150));
         logging.addAll(List.of(keyword, search, newFood, foodList, portion, add, confirm));

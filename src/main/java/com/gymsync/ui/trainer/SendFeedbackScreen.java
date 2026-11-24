@@ -9,6 +9,7 @@ import com.gymsync.domain.ProgressSummary;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -52,7 +53,7 @@ public class SendFeedbackScreen extends JPanel {
         JComboBox<String> type = new JComboBox<>(FeedbackController.TYPES.toArray(String[]::new));
         JButton select = new JButton("Select member");
         JButton write = new JButton("Write message");
-        JButton submit = new JButton("Send feedback");
+        JButton submit = Theme.primary(new JButton("Send feedback"));
         message.setLineWrap(true);
         message.setWrapStyleWord(true);
         List<JComponent> writing = new ArrayList<>(List.of(topic, type, write));

@@ -1,11 +1,13 @@
 package com.gymsync.ui.member;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.gymsync.controller.RegistrationController;
 import com.gymsync.domain.MembershipPlan;
 import com.gymsync.domain.Payment;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -60,7 +62,8 @@ public class RegisterScreen extends JPanel {
         JTextField phone = new JTextField(24);
         JTextField dateOfBirth = new JTextField("2000-01-01", 10);
         JPasswordField password = new JPasswordField(24);
-        JButton submit = new JButton("Create account");
+        password.putClientProperty(FlatClientProperties.STYLE, "showRevealButton: true");
+        JButton submit = Theme.primary(new JButton("Create account"));
         Form form = new Form()
                 .add("Name", name).add("Email", email).add("Phone", phone)
                 .add("Date of birth", dateOfBirth).add("Password", password)
@@ -75,7 +78,7 @@ public class RegisterScreen extends JPanel {
     }
 
     private JPanel planStep(Runnable onDone) {
-        JButton pay = new JButton("Confirm payment");
+        JButton pay = Theme.primary(new JButton("Confirm payment"));
         controller.getPaymentMethods().forEach(methods::addItem);
         planBox.addActionListener(e -> selectPlan());
         pay.addActionListener(e -> Dialogs.attempt(this, () -> {

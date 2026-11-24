@@ -54,6 +54,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 - [x] Phase 4 — Member use cases UC-01…UC-05 (71 tests; Appendix A incl. 5 controllers: 387/387; UI walk-through: register → 8a → pay → goal → workout → meal → progress)
 - [x] Phase 5 — Trainer use cases UC-06, UC-07, UC-05 (1a) (78 tests; Appendix A incl. 7 controllers: 405/405; UI walk-through: Ali assigns plan + feedback → Ahmed sees plan exercises and both notifications)
 - [x] Phase 6 — Admin use cases UC-08…UC-12 (97 tests; Appendix A complete: 439/439; UI walk-through of demo steps 7-11; every report shows rows and exports)
+- [x] UI polish pass — header band, menu bar on its own row, one accent colour, inbox fix (read flag, full message view), login improvements (104 tests)
 - [x] Phase 7 — Consistency check, polish, README, demo script (`docs/consistency-report.md`: 439 items + 80 edges + 216 SD messages, 0 problems; README with demo script; jar is Java 17 bytecode, `java -jar` and `mvn exec:java` checked)
 
 ## Decision log
@@ -106,6 +107,12 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 | P7 | AssignPlanScreen also takes a typed member ID, so UC-06 2a (unassigned member → denied) can be shown in the demo. | The member list only offers assigned members. |
 | P7 | The shaded jar is written to `target/gymsync.jar` via `outputFile` (plain jar is `gymsync-1.0.0.jar`); module-info and dependency manifests are filtered out. | A second `mvn package` without `clean` used to shade the fat jar into itself; no more shade warnings. |
 | P7 | Never edit source files with Windows PowerShell `Get-Content`/`Set-Content` (5.1 reads UTF-8 as ANSI: "§" became "Â§" and a BOM was added). Use the editor tools. | Happened once in Phase 7; fixed by restoring from git. |
+| UI | Root cause of FAILED inbox messages: `notify()` marks FAILED only while Demo > "Notification service offline" is on; the flag was on in that run (not saved: every start is online), and `retryFailed()` ran only at the next start-up, so messages stayed FAILED all session, and the inbox showed the raw status. Fix: retry when switched back online and after login (and at start-up as before); the Demo menu shows the adapters' real state; the header shows "Demo: ... offline" while a switch is on; the inbox hides the status. The feedback/plan itself was always saved (UC-07 9a). | Seen in data/gymsync.db: notifications 4-5 FAILED, feedback and plan rows present. |
+| UI | `Notification.read` (column `is_read INTEGER NOT NULL DEFAULT 0`; `Database` runs `ALTER TABLE` when an older file lacks it). Unread = bold; opening a message (selecting its row) marks it read through `SessionController.markRead` (receiver only). | Needed for "unread in bold"; old databases keep working (tested). |
+| UI | Inbox sort: sent time, then notification id (both newest first). | Same clock tick on Windows made the order flaky (a test failed 1 run in 3). |
+| UI | Look: `ui/Theme` (FlatLaf, `TitlePane.menuBarEmbedded=false`, accent #2a78d6 = chart colour, Button.arc 12, Table.rowHeight 28 + zebra + bold header), `ui/HomeScreen` (shared sidebar of toggle buttons with the open screen in the accent colour, content in a card), header band in `MainFrame` (dark accent #1b4f8f, "GymSync" left, "name - Role" right). Each screen's confirming button uses `Theme.primary`. | One look for all roles; UI classes are not in the class diagram. |
+| UI | Login: FlatLaf reveal button on password fields (login and register), Enter in either field logs in, "Remember me" checkbox is display only (no logic, nothing stored). | As requested. |
+| UI | `docs/design/sequence/uc07.puml` does not exist in the repo; UC-07 9a was checked against the D5 PDF (page 30). | Same source as Phase 5. |
 | P6 | Screenshot clipping of form labels is an off-screen rendering artifact; live label widths equal their preferred widths (checked). `Form` labels also get min size = preferred and full-width rows carry no weight. | Avoid chasing a non-bug. |
 
 ## Known gaps / notes

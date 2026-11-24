@@ -86,4 +86,5 @@ CREATE TABLE IF NOT EXISTS attendance_records (
     id INTEGER PRIMARY KEY, user_id INTEGER, check_in_time TEXT, check_out_time TEXT NULL, visit_duration INTEGER);
 
 CREATE TABLE IF NOT EXISTS notifications (
-    id INTEGER PRIMARY KEY, user_id INTEGER, message TEXT, channel TEXT, sent_time TEXT, status TEXT);
+    id INTEGER PRIMARY KEY, user_id INTEGER, message TEXT, channel TEXT, sent_time TEXT, status TEXT,
+    is_read INTEGER NOT NULL DEFAULT 0);

@@ -6,6 +6,7 @@ import com.gymsync.domain.User;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -36,7 +37,7 @@ public class FrontDeskScreen extends JPanel {
     public FrontDeskScreen(AttendanceController controller) {
         super(new BorderLayout());
         this.controller = controller;
-        JButton scan = new JButton("Scan");
+        JButton scan = Theme.primary(new JButton("Scan"));
         scan.addActionListener(e -> scan());
         id.addActionListener(e -> scan());
         hideActions();

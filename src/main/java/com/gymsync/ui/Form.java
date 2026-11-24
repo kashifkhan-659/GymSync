@@ -25,8 +25,8 @@ public class Form extends JPanel {
 
     public Form() {
         super(new GridBagLayout());
-        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        c.insets = new Insets(4, 4, 4, 4);
+        setBorder(BorderFactory.createEmptyBorder(12, 16, 16, 16));
+        c.insets = new Insets(6, 6, 6, 6);
         c.anchor = GridBagConstraints.WEST;
         c.gridy = 0;
     }
@@ -60,8 +60,8 @@ public class Form extends JPanel {
 
     public static JLabel title(String text) {
         JLabel label = new JLabel(text);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 18f));
-        label.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 21f));
+        label.setBorder(BorderFactory.createEmptyBorder(6, 16, 6, 16));
         return label;
     }
 

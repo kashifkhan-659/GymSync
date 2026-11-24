@@ -7,6 +7,7 @@ import com.gymsync.ui.BarChartPanel;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -50,7 +51,7 @@ public class ProgressScreen extends JPanel {
         this.onSetGoal = onSetGoal;
         controller.selectMyProgress(); // steps 1-2
 
-        JButton show = new JButton("Show");
+        JButton show = Theme.primary(new JButton("Show"));
         show.addActionListener(e -> showRange());
         JTextField weight = new JTextField(6);
         JButton record = new JButton("Record weight (kg)");

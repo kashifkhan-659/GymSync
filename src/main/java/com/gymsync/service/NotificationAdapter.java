@@ -45,8 +45,25 @@ public class NotificationAdapter implements INotificationService {
 
     // ---- addition (§11.9) ----
 
+    // addition (§11.9): Demo toggle; back online, the messages that failed meanwhile are sent now
     public void setOnline(boolean online) {
         this.online = online;
+        if (online) {
+            retryFailed();
+        }
+    }
+
+    // addition (§11.9): the Demo menu shows the real state; always true at start-up (not saved)
+    public boolean isOnline() {
+        return online;
+    }
+
+    // addition (§11.9): the inbox marks a message read when it is opened
+    public void markRead(Notification notification) {
+        if (!notification.isRead()) {
+            notification.markRead();
+            save();
+        }
     }
 
     public void load() {
@@ -58,11 +75,12 @@ public class NotificationAdapter implements INotificationService {
         store.saveAll(notifications);
     }
 
-    /** Newest first. */
+    /** Newest first; messages with the same clock time keep creation order (newer id first). */
     public List<Notification> getNotificationsFor(User user) {
         return notifications.stream()
                 .filter(n -> n.getRecipient().getUserId() == user.getUserId())
-                .sorted(Comparator.comparing(Notification::getSentTime).reversed())
+                .sorted(Comparator.comparing(Notification::getSentTime)
+                        .thenComparing(Notification::getNotificationId).reversed())
                 .toList();
     }
 

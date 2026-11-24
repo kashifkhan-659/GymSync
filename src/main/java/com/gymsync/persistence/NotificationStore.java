@@ -24,7 +24,7 @@ public class NotificationStore {
         db.transaction(c -> Database.forEach(c, "SELECT * FROM notifications ORDER BY id", rs -> {
             notifications.add(new Notification(rs.getInt("id"), findUser.apply(rs.getInt("user_id")),
                     rs.getString("message"), rs.getString("channel"), Database.dateTime(rs, "sent_time"),
-                    rs.getString("status")));
+                    rs.getString("status"), rs.getInt("is_read") == 1));
             Ids.seed("notifications", rs.getInt("id"));
         }));
         return notifications;
@@ -35,7 +35,8 @@ public class NotificationStore {
             Database.clear(c, "notifications");
             for (Notification n : notifications) {
                 Database.insert(c, "notifications", n.getNotificationId(), n.getRecipient().getUserId(),
-                        n.getMessage(), n.getChannel(), Database.text(n.getSentTime()), n.getStatus());
+                        n.getMessage(), n.getChannel(), Database.text(n.getSentTime()), n.getStatus(),
+                        n.isRead() ? 1 : 0);
             }
         });
     }

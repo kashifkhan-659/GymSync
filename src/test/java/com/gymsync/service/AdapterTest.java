@@ -47,6 +47,37 @@ class AdapterTest {
     }
 
     @Test
+    void demoFlagsStartOnline() {
+        assertTrue(new PaymentGatewayAdapter().isOnline());
+        assertTrue(adapter(new NotificationStore(new Database(dir.resolve("f.db").toString()))).isOnline());
+    }
+
+    @Test
+    void offlineNotifyFailsThenGoingOnlineSendsIt() {
+        NotificationStore store = new NotificationStore(new Database(dir.resolve("o.db").toString()));
+        NotificationAdapter notifier = adapter(store);
+        notifier.setOnline(false);
+        assertFalse(notifier.notify(admin, "while offline"));
+        Notification n = notifier.getNotificationsFor(admin).get(0);
+        assertEquals(Notification.FAILED, n.getStatus());
+
+        notifier.setOnline(true); // switching back online retries at once
+        assertEquals(Notification.SENT, n.getStatus());
+        assertEquals(Notification.SENT, adapter(store).getNotificationsFor(admin).get(0).getStatus()); // saved
+    }
+
+    @Test
+    void openedMessageStaysRead() {
+        NotificationStore store = new NotificationStore(new Database(dir.resolve("r.db").toString()));
+        NotificationAdapter notifier = adapter(store);
+        notifier.notify(admin, "hello");
+        Notification n = notifier.getNotificationsFor(admin).get(0);
+        assertFalse(n.isRead());
+        notifier.markRead(n);
+        assertTrue(adapter(store).getNotificationsFor(admin).get(0).isRead());
+    }
+
+    @Test
     void paymentApprovedOnlineDeclinedOffline() {
         PaymentGatewayAdapter gateway = new PaymentGatewayAdapter();
         PaymentResult paid = gateway.processPayment(4000, "CARD");

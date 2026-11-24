@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,5 +48,39 @@ class SessionControllerTest {
         assertTrue(session.getInbox().isEmpty());
         session.login("bilal@gymsync.pk", "member123");
         assertTrue(session.getInbox().isEmpty());
+    }
+
+    @Test
+    void openingAMessageMarksItReadAndOnlyForItsReceiver() {
+        String db = dir.resolve("read.db").toString();
+        SessionController session = new AppContext(db).newSessionController();
+        session.login("ahmed@gymsync.pk", "member123");
+        Notification message = session.getInbox().get(0);
+        assertFalse(message.isRead());
+
+        session.logout();
+        session.login("bilal@gymsync.pk", "member123");
+        session.markRead(message); // not Bilal's message: ignored
+        assertFalse(message.isRead());
+
+        session.logout();
+        session.login("ahmed@gymsync.pk", "member123");
+        session.markRead(message);
+        SessionController reloaded = new AppContext(db).newSessionController();
+        reloaded.login("ahmed@gymsync.pk", "member123");
+        assertTrue(reloaded.getInbox().get(0).isRead());
+    }
+
+    @Test
+    void existingDatabaseWithoutTheReadColumnStillOpens() throws Exception {
+        String db = dir.resolve("old.db").toString();
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + db); Statement s = c.createStatement()) {
+            s.execute("CREATE TABLE notifications (id INTEGER PRIMARY KEY, user_id INTEGER, message TEXT, "
+                    + "channel TEXT, sent_time TEXT, status TEXT)"); // the schema before the read flag
+        }
+        AppContext ctx = new AppContext(db); // adds is_read, then seeds the demo data
+        SessionController session = ctx.newSessionController();
+        session.login("ahmed@gymsync.pk", "member123");
+        assertFalse(session.getInbox().get(0).isRead());
     }
 }

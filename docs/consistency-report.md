@@ -11,7 +11,7 @@ Generated from `docs/architecture.md` Appendix A, the D5 sequence diagrams (`del
 | 2. Sequence-diagram messages vs controller methods | 216 | 0 ❌, 0 ⚠️ |
 | 3. OOP audit (instanceof, casts, public fields, role/class switches) | - | 0 |
 | 3. Public setters | 11 | 0 |
-| 4. `// addition:` marks listed in architecture §11 | 142 | 0 |
+| 4. `// addition:` marks listed in architecture §11 | 153 | 0 |
 
 ## 1a. Classes, fields and operations
 
@@ -181,8 +181,8 @@ Generated from `docs/architecture.md` Appendix A, the D5 sequence diagrams (`del
 | Notification | `- channel : String` | ✅ | `src/main/java/com/gymsync/service/Notification.java:19` |
 | Notification | `- sentTime : DateTime` | ✅ | `src/main/java/com/gymsync/service/Notification.java:20` |
 | Notification | `- status : String` | ✅ | `src/main/java/com/gymsync/service/Notification.java:21` |
-| Notification | `+ markSent() : void` | ✅ | `src/main/java/com/gymsync/service/Notification.java:43` |
-| Notification | `+ markFailed() : void` | ✅ | `src/main/java/com/gymsync/service/Notification.java:48` |
+| Notification | `+ markSent() : void` | ✅ | `src/main/java/com/gymsync/service/Notification.java:55` |
+| Notification | `+ markFailed() : void` | ✅ | `src/main/java/com/gymsync/service/Notification.java:60` |
 | User | (class) | ✅ | `src/main/java/com/gymsync/domain/User.java:13` |
 | User | `# userId : int` | ✅ | `src/main/java/com/gymsync/domain/User.java:15` |
 | User | `# name : String` | ✅ | `src/main/java/com/gymsync/domain/User.java:16` |
@@ -509,7 +509,7 @@ Rule (architecture §4): the role name at an association end is the field kept b
 | `ScheduleEntry [0..*] --assoc-> is held in--> GymArea [1 area]` | ScheduleEntry.area | ✅ | `src/main/java/com/gymsync/domain/ScheduleEntry.java:26` |
 | `ScheduleEntry [0..*] --assoc-> is led by--> Trainer [0..1 leader]` | ScheduleEntry.leader | ✅ | `src/main/java/com/gymsync/domain/ScheduleEntry.java:27` |
 | `Admin [1] --assoc-> generates--> Report [0..* reports]` | Admin.reports | ✅ | `src/main/java/com/gymsync/domain/Admin.java:17` |
-| `Notification [0..*] --assoc-> is sent to--> User [1 recipient]` | Notification.recipient | ✅ | `src/main/java/com/gymsync/service/Notification.java:22` |
+| `Notification [0..*] --assoc-> is sent to--> User [1 recipient]` | Notification.recipient | ✅ | `src/main/java/com/gymsync/service/Notification.java:23` |
 | `NotificationAdapter [1] --assoc-> creates--> Notification [0..* notifications]` | NotificationAdapter.notifications | ✅ | `src/main/java/com/gymsync/service/NotificationAdapter.java:21` |
 | `PaymentGatewayAdapter [] --dependency «create»--> PaymentResult []` | creates new PaymentResult | ✅ | `src/main/java/com/gymsync/service/PaymentGatewayAdapter.java:18` |
 | `UserRegistry [1] --aggregation holds--> User [0..* users]` | UserRegistry.users | ✅ | `src/main/java/com/gymsync/registry/UserRegistry.java:26` |
@@ -778,12 +778,12 @@ Classes of the design (UI screens are not in the class diagram).
 | Class | Setter | Status | Why allowed | Where |
 |---|---|---|---|---|
 | Feedback | `setMessage` | ✅ | in Appendix A | `src/main/java/com/gymsync/domain/Feedback.java:50` |
-| NotificationAdapter | `setOnline` | ✅ | marked // addition | `src/main/java/com/gymsync/service/NotificationAdapter.java:48` |
+| NotificationAdapter | `setOnline` | ✅ | marked // addition | `src/main/java/com/gymsync/service/NotificationAdapter.java:49` |
 | PaymentGatewayAdapter | `setOnline` | ✅ | marked // addition | `src/main/java/com/gymsync/service/PaymentGatewayAdapter.java:34` |
 | ProgressSummary | `setVisitCount` | ✅ | in Appendix A | `src/main/java/com/gymsync/domain/ProgressSummary.java:57` |
 | Report | `setFilters` | ✅ | in Appendix A | `src/main/java/com/gymsync/domain/report/Report.java:87` |
-| SessionController | `setPaymentGatewayOnline` | ✅ | marked // addition | `src/main/java/com/gymsync/controller/SessionController.java:55` |
-| SessionController | `setNotificationsOnline` | ✅ | marked // addition | `src/main/java/com/gymsync/controller/SessionController.java:60` |
+| SessionController | `setPaymentGatewayOnline` | ✅ | marked // addition | `src/main/java/com/gymsync/controller/SessionController.java:56` |
+| SessionController | `setNotificationsOnline` | ✅ | marked // addition | `src/main/java/com/gymsync/controller/SessionController.java:61` |
 | TrainerAssignment | `setReason` | ✅ | marked // addition | `src/main/java/com/gymsync/domain/TrainerAssignment.java:40` |
 | TrainerAssignmentController | `setSubstituteReason` | ✅ | marked // addition | `src/main/java/com/gymsync/controller/TrainerAssignmentController.java:130` |
 | TrainingPlan | `setFoodTargets` | ✅ | in Appendix A | `src/main/java/com/gymsync/domain/TrainingPlan.java:81` |
@@ -811,6 +811,7 @@ Every addition must be listed in architecture §11.
 | BodyMeasurement | `src/main/java/com/gymsync/domain/BodyMeasurement.java:20` | §11.4 | ✅ | restore constructor, used only by stores |
 | BodyMeasurement | `src/main/java/com/gymsync/domain/BodyMeasurement.java:32` | §11.4 | ✅ | getters for display and persistence |
 | Database | `src/main/java/com/gymsync/persistence/Database.java:22` | §11.1 | ✅ | the SQLite file. Runs schema.sql on open and gives each load/save one connection |
+| Database | `src/main/java/com/gymsync/persistence/Database.java:50` | §11.9 | ✅ | files made before the inbox "read" flag get the column, existing rows unread |
 | Exercise | `src/main/java/com/gymsync/domain/Exercise.java:18` | §11.4 | ✅ | restore constructor, used only by stores |
 | Exercise | `src/main/java/com/gymsync/domain/Exercise.java:25` | §11.4 | ✅ | getters for display and persistence |
 | ExerciseLibrary | `src/main/java/com/gymsync/registry/ExerciseLibrary.java:17` | §11.3 | ✅ | - |
@@ -858,16 +859,23 @@ Every addition must be listed in architecture §11.
 | MembershipController | `src/main/java/com/gymsync/controller/MembershipController.java:134` | §11.8 | ✅ | CHANGE_PLAN plan choice, 3a plans, multi-value returns ---- |
 | MembershipPlan | `src/main/java/com/gymsync/domain/MembershipPlan.java:22` | §11.4 | ✅ | restore constructor, used only by stores |
 | MembershipPlan | `src/main/java/com/gymsync/domain/MembershipPlan.java:39` | §11.4 | ✅ | getters for display and persistence |
-| Notification | `src/main/java/com/gymsync/service/Notification.java:32` | §11.4 | ✅ | restore constructor, used only by NotificationStore |
-| Notification | `src/main/java/com/gymsync/service/Notification.java:52` | §11.4 | ✅ | getters for display and persistence |
+| Notification | `src/main/java/com/gymsync/service/Notification.java:22` | §11.9 | ✅ | unread messages are shown in bold in the inbox |
+| Notification | `src/main/java/com/gymsync/service/Notification.java:33` | §11.4 | ✅ | restore constructor, used only by NotificationStore |
+| Notification | `src/main/java/com/gymsync/service/Notification.java:45` | §11.9 | ✅ | the receiver opened the message in the inbox |
+| Notification | `src/main/java/com/gymsync/service/Notification.java:50` | §11.9 | ✅ | - |
+| Notification | `src/main/java/com/gymsync/service/Notification.java:64` | §11.4 | ✅ | getters for display and persistence |
 | NotificationAdapter | `src/main/java/com/gymsync/service/NotificationAdapter.java:26` | §11.9 | ✅ | store + user lookup (UserRegistry loads first) |
 | NotificationAdapter | `src/main/java/com/gymsync/service/NotificationAdapter.java:46` | §11.9 | ✅ | ---- |
+| NotificationAdapter | `src/main/java/com/gymsync/service/NotificationAdapter.java:48` | §11.9 | ✅ | Demo toggle; back online, the messages that failed meanwhile are sent now |
+| NotificationAdapter | `src/main/java/com/gymsync/service/NotificationAdapter.java:56` | §11.9 | ✅ | the Demo menu shows the real state; always true at start-up (not saved) |
+| NotificationAdapter | `src/main/java/com/gymsync/service/NotificationAdapter.java:61` | §11.9 | ✅ | the inbox marks a message read when it is opened |
 | NotificationStore | `src/main/java/com/gymsync/persistence/NotificationStore.java:12` | §11.1 | ✅ | reads and snapshot-saves table notifications for NotificationAdapter. |
 | NutritionInfo | `src/main/java/com/gymsync/domain/NutritionInfo.java:29` | §11.4 | ✅ | getters for display |
 | Payment | `src/main/java/com/gymsync/domain/Payment.java:31` | §11.4 | ✅ | restore constructor, used only by stores (and the seeder for past dates) |
 | Payment | `src/main/java/com/gymsync/domain/Payment.java:44` | §11.4 | ✅ | used by Refund's restore constructor |
 | Payment | `src/main/java/com/gymsync/domain/Payment.java:68` | §11.4 | ✅ | getters for display and persistence |
 | PaymentGatewayAdapter | `src/main/java/com/gymsync/service/PaymentGatewayAdapter.java:33` | §11.9 | ✅ | Demo menu toggle |
+| PaymentGatewayAdapter | `src/main/java/com/gymsync/service/PaymentGatewayAdapter.java:38` | §11.9 | ✅ | the Demo menu shows the real state; always true at start-up (not saved) |
 | PlanCatalog | `src/main/java/com/gymsync/registry/PlanCatalog.java:17` | §11.3 | ✅ | - |
 | PlanCatalog | `src/main/java/com/gymsync/registry/PlanCatalog.java:22` | §11.3 | ✅ | - |
 | PlanCatalog | `src/main/java/com/gymsync/registry/PlanCatalog.java:28` | §11.3 | ✅ | - |
@@ -900,8 +908,11 @@ Every addition must be listed in architecture §11.
 | Seeder | `src/main/java/com/gymsync/persistence/Seeder.java:38` | §11.1 | ✅ | demo data from prd.md §8, built with the normal domain methods, then saved. |
 | Session | `src/main/java/com/gymsync/app/Session.java:6` | §11.1 | ✅ | the logged-in user (the "logged in" precondition of UC-02 to UC-12). |
 | SessionController | `src/main/java/com/gymsync/controller/SessionController.java:13` | §11.2 | ✅ | login, logout, inbox and the Demo menu toggles. Not a use-case controller, so it |
-| SessionController | `src/main/java/com/gymsync/controller/SessionController.java:54` | §11.2 | ✅ | Demo menu toggle |
-| SessionController | `src/main/java/com/gymsync/controller/SessionController.java:59` | §11.2 | ✅ | Demo menu toggle |
+| SessionController | `src/main/java/com/gymsync/controller/SessionController.java:55` | §11.2 | ✅ | Demo menu toggle |
+| SessionController | `src/main/java/com/gymsync/controller/SessionController.java:60` | §11.2 | ✅ | Demo menu toggle; switching back online sends the FAILED messages |
+| SessionController | `src/main/java/com/gymsync/controller/SessionController.java:65` | §11.2 | ✅ | the Demo menu and header show the real state (online at every start) |
+| SessionController | `src/main/java/com/gymsync/controller/SessionController.java:70` | §11.2 | ✅ | - |
+| SessionController | `src/main/java/com/gymsync/controller/SessionController.java:75` | §11.2 | ✅ | the inbox marks a message read when the receiver opens it |
 | Timetable | `src/main/java/com/gymsync/registry/Timetable.java:26` | §11.3 | ✅ | store + trainer lookup (UserRegistry loads first) |
 | Timetable | `src/main/java/com/gymsync/registry/Timetable.java:32` | §11.3 | ✅ | - |
 | Timetable | `src/main/java/com/gymsync/registry/Timetable.java:41` | §11.3 | ✅ | - |

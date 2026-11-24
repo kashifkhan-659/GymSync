@@ -9,6 +9,7 @@ import com.gymsync.domain.Refund;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -52,7 +53,7 @@ public class MembershipsScreen extends JPanel {
         JButton search = new JButton("Search");
         JButton open = new JButton("Open membership");
         JButton choose = new JButton("Choose action");
-        JButton confirm = new JButton("Confirm");
+        JButton confirm = Theme.primary(new JButton("Confirm"));
         JTextField reason = new JTextField(30);
         JTextField start = new JTextField(LocalDate.now().toString(), 10);
         JTextField end = new JTextField(LocalDate.now().plusMonths(1).toString(), 10);

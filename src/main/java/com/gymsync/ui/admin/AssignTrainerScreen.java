@@ -8,6 +8,7 @@ import com.gymsync.domain.TrainerAssignment;
 import com.gymsync.domain.User;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
+import com.gymsync.ui.Theme;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -42,7 +43,7 @@ public class AssignTrainerScreen extends JPanel {
         JButton search = new JButton("Search");
         JButton view = new JButton("View trainers");
         JButton select = new JButton("Select trainer");
-        JButton confirm = new JButton("Confirm assignment");
+        JButton confirm = Theme.primary(new JButton("Confirm assignment"));
         JTextField start = new JTextField(LocalDate.now().toString(), 10);
         JTextField end = new JTextField(10);
         JTextField reason = new JTextField(30);

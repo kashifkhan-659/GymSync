@@ -6,6 +6,7 @@ import com.gymsync.domain.ProgressSummary;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -64,7 +65,7 @@ public class LogWorkoutScreen extends JPanel {
 
         JButton add = new JButton("Add exercise");
         JButton newExercise = new JButton("New exercise...");
-        JButton submit = new JButton("Submit workout");
+        JButton submit = Theme.primary(new JButton("Submit workout"));
         JTable table = new JTable(entries);
         table.setDefaultEditor(Object.class, null);
         JScrollPane tablePane = new JScrollPane(table);

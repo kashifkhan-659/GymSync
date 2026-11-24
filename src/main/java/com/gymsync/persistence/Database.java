@@ -47,8 +47,18 @@ public class Database {
                         s.execute(sql);
                     }
                 }
+                // addition (§11.9): files made before the inbox "read" flag get the column, existing rows unread
+                if (!hasColumn(c, "notifications", "is_read")) {
+                    s.execute("ALTER TABLE notifications ADD COLUMN is_read INTEGER NOT NULL DEFAULT 0");
+                }
             }
         });
+    }
+
+    private static boolean hasColumn(Connection c, String table, String column) throws SQLException {
+        boolean[] found = {false};
+        forEach(c, "PRAGMA table_info(" + table + ")", rs -> found[0] |= column.equals(rs.getString("name")));
+        return found[0];
     }
 
     /** Runs the work in one transaction; rolls back on any error. */

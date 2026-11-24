@@ -5,6 +5,7 @@ import com.gymsync.domain.FitnessGoal;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -26,7 +27,7 @@ public class SetGoalScreen extends JPanel {
     private final JTextField targetDate = new JTextField(LocalDate.now().plusWeeks(8).toString(), 10);
     private final JLabel summary = new JLabel(" ");
     private final JButton useSuggested = new JButton("Use the safer target");
-    private final JButton confirm = new JButton("Confirm goal");
+    private final JButton confirm = Theme.primary(new JButton("Confirm goal"));
 
     public SetGoalScreen(GoalController controller) {
         super(new BorderLayout());

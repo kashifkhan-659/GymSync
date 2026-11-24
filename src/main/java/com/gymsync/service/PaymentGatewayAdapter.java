@@ -35,6 +35,11 @@ public class PaymentGatewayAdapter implements IPaymentGateway {
         this.online = online;
     }
 
+    // addition (§11.9): the Demo menu shows the real state; always true at start-up (not saved)
+    public boolean isOnline() {
+        return online;
+    }
+
     private void authorize(double amount, String method) {
         System.out.printf("[Gateway %s] authorize %.2f by %s%n", merchantId, amount, method);
     }

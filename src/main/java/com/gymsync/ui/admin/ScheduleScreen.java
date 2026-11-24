@@ -6,6 +6,7 @@ import com.gymsync.domain.ScheduleEntry;
 import com.gymsync.domain.Trainer;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
+import com.gymsync.ui.Theme;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -74,7 +75,7 @@ public class ScheduleScreen extends JPanel {
         JComboBox<String> repeat = new JComboBox<>(ScheduleController.REPEATS.toArray(String[]::new));
         JButton add = new JButton("Add entry");
         JButton submit = new JButton("Check entry");
-        JButton confirm = new JButton("Confirm change");
+        JButton confirm = Theme.primary(new JButton("Confirm change"));
         List<JComponent> form = List.of(type, trainerBox, areaBox, date, start, end, capacity, repeat, submit);
         form.forEach(c -> c.setEnabled(false));
         confirm.setEnabled(false);

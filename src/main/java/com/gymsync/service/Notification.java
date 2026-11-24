@@ -19,6 +19,7 @@ public class Notification {
     private String channel;
     private LocalDateTime sentTime;
     private String status = PENDING;
+    private boolean read; // addition (§11.9): unread messages are shown in bold in the inbox
     private final User recipient;
 
     Notification(User recipient, String message, String channel) {
@@ -31,13 +32,24 @@ public class Notification {
 
     // addition (§11.4): restore constructor, used only by NotificationStore
     public Notification(int notificationId, User recipient, String message, String channel, LocalDateTime sentTime,
-                        String status) {
+                        String status, boolean read) {
         this.notificationId = notificationId;
         this.recipient = recipient;
         this.message = message;
         this.channel = channel;
         this.sentTime = sentTime;
         this.status = status;
+        this.read = read;
+    }
+
+    // addition (§11.9): the receiver opened the message in the inbox
+    public void markRead() {
+        read = true;
+    }
+
+    // addition (§11.9)
+    public boolean isRead() {
+        return read;
     }
 
     public void markSent() {

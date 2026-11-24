@@ -10,6 +10,7 @@ import com.gymsync.domain.TrainingPlan;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -52,7 +53,7 @@ public class AssignPlanScreen extends JPanel {
     private final JLabel planSummary = new JLabel(" ");
     private final DefaultTableModel rows = new DefaultTableModel(new Object[]{"Day", "Exercise", "Sets", "Reps", "Rest (s)"}, 0);
     private final List<JComponent> planPart = new ArrayList<>();
-    private final JButton confirm = new JButton("Confirm assignment");
+    private final JButton confirm = Theme.primary(new JButton("Confirm assignment"));
 
     public AssignPlanScreen(PlanController controller) {
         super(new BorderLayout());

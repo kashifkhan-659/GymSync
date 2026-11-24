@@ -8,6 +8,7 @@ import com.gymsync.ui.BarChartPanel;
 import com.gymsync.ui.Dialogs;
 import com.gymsync.ui.Form;
 import com.gymsync.ui.Format;
+import com.gymsync.ui.Theme;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -48,7 +49,7 @@ public class ReportsScreen extends JPanel {
         trainer.addItem("All trainers");
         trainers.forEach(t -> trainer.addItem(t.getName()));
         JComboBox<String> group = new JComboBox<>(ReportController.MEMBER_GROUPS.toArray(String[]::new));
-        JButton generate = new JButton("Generate report");
+        JButton generate = Theme.primary(new JButton("Generate report"));
         JComboBox<String> format = new JComboBox<>(ReportController.FORMATS.toArray(String[]::new));
         JButton export = new JButton("Export");
         List<JComponent> filters = List.of(start, end, plan, trainer, group, generate);
