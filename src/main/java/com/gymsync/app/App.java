@@ -1,6 +1,5 @@
-package com.gymsync;
+package com.gymsync.app;
 
-import com.gymsync.app.AppContext;
 import com.gymsync.ui.MainFrame;
 import com.gymsync.ui.Theme;
 

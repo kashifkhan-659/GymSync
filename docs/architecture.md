@@ -20,7 +20,7 @@ No other libraries. No Spring, Hibernate, JavaFX, Lombok or chart libraries (cha
 ```
 mvn compile                 # build
 mvn test                    # run tests
-mvn exec:java               # run the app (main class com.gymsync.App)
+mvn exec:java               # run the app (main class com.gymsync.app.App)
 mvn package                 # target/gymsync.jar (shaded, runnable: java -jar target/gymsync.jar)
 ```
 
@@ -28,7 +28,7 @@ mvn package                 # target/gymsync.jar (shaded, runnable: java -jar ta
 
 Three layers, one top-level package each: **`com.gymsync.ui`** (UI), **`com.gymsync.bl`** (business logic:
 `bl.controller`, `bl.domain`, `bl.domain.report`, `bl.registry`, `bl.service`) and **`com.gymsync.db`** (data).
-The composition root that wires them is `com.gymsync.app` (`AppContext`, `Session`), started by the launcher `com.gymsync.App`.
+The composition root that wires them is `com.gymsync.app` (`App` = entry point, `AppContext`, `Session`).
 
 ```
  ┌───────────────────────────── ui (Swing) ─────────────────────────────┐
@@ -64,7 +64,7 @@ The composition root that wires them is `com.gymsync.app` (`AppContext`, `Sessio
 
 ```
 src/main/java/com/gymsync/
-  App.java                       main(): theme, AppContext, MainFrame
+  app/App.java                   main(): theme, AppContext, MainFrame
   app/AppContext.java            composition root: Database, stores, registries, adapters; newXController() methods
   app/Session.java               the logged-in User
   bl/                            BUSINESS LOGIC LAYER

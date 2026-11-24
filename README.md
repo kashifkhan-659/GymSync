@@ -49,8 +49,7 @@ The IDs are what the front desk scans. The **Demo** menu simulates the external 
 
 ```
 src/main/java/com/gymsync/
-  App.java                     entry point (FlatLaf, AppContext, MainFrame)
-  app/                         AppContext (composition root, controller factories), Session
+  app/                         App (entry point), AppContext (composition root, controller factories), Session
   bl/controller/                  12 use-case controllers (one public method per SSD event) + SessionController
   bl/domain/                      User, Member, Trainer, Admin and the other domain classes (Information Experts)
   bl/domain/report/               Report and its 5 subclasses

@@ -42,7 +42,7 @@ Eight phases. Each one ends with something that compiles, passes tests and is co
 ```
 Read CLAUDE.md, docs/architecture.md sections 1-3, and docs/plan.md Phase 0.
 Create the Maven project for GymSync: pom.xml (Java 17, sqlite-jdbc, flatlaf, junit-jupiter,
-exec-maven-plugin with main class com.gymsync.App, maven-shade-plugin producing target/gymsync.jar),
+exec-maven-plugin with main class com.gymsync.app.App, maven-shade-plugin producing target/gymsync.jar),
 .gitignore (target/, data/, exports/, IDE files), the empty package folders from architecture §3,
 and App.java that sets FlatLaf and shows an empty 1100x700 window titled "GymSync".
 Add a README.md with the run commands. Do not create domain classes yet.
