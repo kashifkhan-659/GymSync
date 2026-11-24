@@ -27,7 +27,7 @@ public class WorkoutController {
     private final ExerciseLibrary library;
     private final UserRegistry users;
 
-    // addition (§5.4): UserRegistry is needed only for save() (architecture §9)
+    // addition (§11.8b): UserRegistry is needed only for save() (architecture §9)
     public WorkoutController(Member member, ExerciseLibrary library, UserRegistry users) {
         this.member = member;
         this.library = library;

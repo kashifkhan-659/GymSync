@@ -126,6 +126,7 @@ public class TrainerAssignmentController {
         return alternatives;
     }
 
+    // addition (§11.8d): UC-08 6a, the substitute's reason
     public void setSubstituteReason(String reason) {
         this.reason = reason;
     }

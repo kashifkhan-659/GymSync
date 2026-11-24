@@ -23,7 +23,7 @@ public class GoalController {
 
     private final UserRegistry users;
 
-    // addition (§5.4): UserRegistry is needed only for save() (architecture §9)
+    // addition (§11.8b): UserRegistry is needed only for save() (architecture §9)
     public GoalController(Member member, UserRegistry users) {
         this.member = member;
         this.users = users;

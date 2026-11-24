@@ -75,10 +75,16 @@ public class AssignPlanScreen extends JPanel {
         List<JComponent> editor = List.of(exerciseBox, day, sets, reps, rest, addExercise, calories, protein, carbs, fat, check);
         editor.forEach(c -> c.setEnabled(false));
         confirm.setEnabled(false);
-        selectMember.setEnabled(!members.isEmpty());
+        JTextField memberId = new JTextField(6); // any ID can be typed; the controller denies unassigned ones (2a)
 
         selectMember.addActionListener(e -> Dialogs.attempt(this, () -> {
-            controller.selectAssignPlan(members.get(memberBox.getSelectedIndex()).getUserId()); // steps 1-2
+            if (memberId.getText().isBlank() && members.isEmpty()) {
+                Dialogs.error(this, "Choose a member, or type a member ID.");
+                return;
+            }
+            controller.selectAssignPlan(memberId.getText().isBlank()
+                    ? members.get(memberBox.getSelectedIndex()).getUserId()
+                    : Form.whole(memberId, "the member ID")); // steps 1-2
             memberSummary.setText(summaryText());
             planPart.forEach(c -> c.setEnabled(true));
         }));
@@ -92,7 +98,7 @@ public class AssignPlanScreen extends JPanel {
             carbs.setText(Format.number(p.getCarbsTarget()));
             fat.setText(Format.number(p.getFatTarget()));
             editor.forEach(c -> c.setEnabled(true));
-            List.of(memberBox, selectMember, planType, planSource, create).forEach(c -> c.setEnabled(false));
+            List.of(memberBox, memberId, selectMember, planType, planSource, create).forEach(c -> c.setEnabled(false));
         }));
         addExercise.addActionListener(e -> Dialogs.attempt(this, () -> {
             Exercise ex = exercises.get(exerciseBox.getSelectedIndex());
@@ -120,6 +126,7 @@ public class AssignPlanScreen extends JPanel {
         add(Form.title("Assign Workout and Nutrition Plan"), BorderLayout.NORTH);
         add(new Form()
                 .add("Member", members.isEmpty() ? new JLabel("You have no assigned members yet.") : memberBox)
+                .add("or member ID", memberId)
                 .row(selectMember).row(memberSummary)
                 .add("Plan type", planType).add("Source", planSource).row(create)
                 .add("Exercise", exerciseBox).add("Day", day).add("Sets", sets).add("Reps", reps)

@@ -51,10 +51,12 @@ public class SessionController {
         return user == null ? List.of() : notifier.getNotificationsFor(user);
     }
 
+    // addition (§11.2): Demo menu toggle
     public void setPaymentGatewayOnline(boolean online) {
         paymentGateway.setOnline(online);
     }
 
+    // addition (§11.2): Demo menu toggle
     public void setNotificationsOnline(boolean online) {
         notifier.setOnline(online);
     }

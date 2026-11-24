@@ -93,7 +93,7 @@ public class MembershipController {
             double due = membership.calculateRefund();
             membership.cancel(reason);
             if (due > 0) {
-                refund(due);
+                payRefund(due);
             }
         } else {
             if (Membership.CHANGE_PLAN.equals(actionType) && newPlan == null) {
@@ -118,7 +118,7 @@ public class MembershipController {
     }
 
     // SD UC-09 Part 3 (uc09c): refund > 0
-    private void refund(double amount) {
+    private void payRefund(double amount) {
         Payment p = membership.getLastPayment();
         Refund r = p.createRefund(amount);
         String txId = p.getTransactionId();

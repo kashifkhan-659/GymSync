@@ -27,7 +27,7 @@ public class MealController {
     private final FoodCatalog foodCatalog;
     private final UserRegistry users;
 
-    // addition (§5.4): UserRegistry is needed only for save() (architecture §9)
+    // addition (§11.8b): UserRegistry is needed only for save() (architecture §9)
     public MealController(Member member, FoodCatalog foodCatalog, UserRegistry users) {
         this.member = member;
         this.foodCatalog = foodCatalog;
