@@ -52,7 +52,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 - [x] Phase 2 — Registries, SQLite, seed data (48 tests; Appendix A domain + report + registry: 317/317)
 - [x] Phase 3 — Services, session, app shell (53 tests; Appendix A incl. service: 344/344; UI smoke: all 7 logins reach the right home)
 - [x] Phase 4 — Member use cases UC-01…UC-05 (71 tests; Appendix A incl. 5 controllers: 387/387; UI walk-through: register → 8a → pay → goal → workout → meal → progress)
-- [ ] Phase 5 — Trainer use cases UC-06, UC-07, UC-05 (1a)
+- [x] Phase 5 — Trainer use cases UC-06, UC-07, UC-05 (1a) (78 tests; Appendix A incl. 7 controllers: 405/405; UI walk-through: Ali assigns plan + feedback → Ahmed sees plan exercises and both notifications)
 - [ ] Phase 6 — Admin use cases UC-08…UC-12
 - [ ] Phase 7 — Consistency check, polish, README, demo script
 
@@ -90,6 +90,11 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 | P4 | UC-01 retry after 8a creates a new PENDING membership each attempt (as drawn: `addMembership` then `addPayment`); the failed one stays PENDING with a FAILED payment. | Follows the SD; history shows every attempt. |
 | P4 | ProgressScreen calls `viewGoalProgress()` right after `selectDateRange` (still SSD order) so the goal is always visible; the weight chart is a line (fitted range, 8px markers) because bars from zero hide an 85-88 kg trend. | Usability; dataviz: bars must start at zero. |
 | P4 | UI helpers `Form` (two-column form + parsing) and `Dialogs.attempt`; combo boxes read with `getItemAt(getSelectedIndex())`. | Less boilerplate across six screens; no casts. |
+| P5 | UC-06 `confirmAssignment` schedules the plan; a plan starting today becomes ACTIVE the next time `getCurrentPlan()` is asked (BR-20), which is immediately in practice (Log Workout, dashboard). 10a (ask "replace now or later") is not built: the new plan always replaces the old one on its start date. | Matches the SD note "on the start date p.activate()". |
+| P5 | `setFoodTargets` is called for every plan type (workout-only plans pass 0s); a failing `validate()` is break 8a with one message listing the BR-13 rules. `confirmAssignment` re-checks `validate()`. | The SD has one validate() after food targets; the domain gives only a boolean. |
+| P5 | Feedback and plan notifications carry the content ("…sent you feedback (meals, suggestion): <message>"), so the member reads feedback in the inbox. | The member UI has no separate feedback screen. |
+| P5 | Ready-made feedback messages (3 per type) live in `FeedbackController` (step 6 returns them). | The SD returns readyMadeMessages from the system. |
+| P5 | Trainer progress view reuses `ProgressScreen` with `onSetGoal = null` (no goal link, no "Record weight"). | One screen for UC-05; privacy by role. |
 
 ## Known gaps / notes
 - After changing the Seeder, delete `data/gymsync.db` so the demo data is rebuilt.
@@ -98,7 +103,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 - `PlanCatalog.removePlan` does not check whether memberships still use the plan; a removed plan in use would break the next load. UC-09 3a (Phase 6) must refuse removing a plan that is in use.
 - `Membership.applyAction(CHANGE_PLAN, ...)` only checks BR-5; the plan itself is set with `changePlan(plan)`. Check against uc09 .puml in Phase 6.
 - Not done (Should, not drawn): UC-03 8a / UC-04 12b "saving fails → keep draft", UC-05 4a "no records → links", UC-05 8a PDF export (out of scope), UC-01 9a is covered by `retryFailed()`.
-- Trainer view of progress (UC-05 1a, `ProgressController.selectMemberProgress`) is Phase 5; `ProgressScreen` already takes `onSetGoal = null` to hide the member-only link.
+- Not done (Should, not drawn): UC-06 10a (replace now / after current plan), UC-07 7a (save draft on cancel). UC-06 11a / UC-07 9a are covered by `retryFailed()`.
 - `TrainerAssignment.reason` has no setter; UC-08 6a (substitute reason) needs one — add to §11 in Phase 6.
 - Not stored (no field in the diagram): `Payment.markFailed(reason)`, `Refund.markPaid(transactionId)`, `suspend/cancel(reason)`.
 - Report `collectData()` bodies are TODO (Phase 6).

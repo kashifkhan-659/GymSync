@@ -43,7 +43,7 @@ public class ProgressScreen extends JPanel {
     private final JButton visits = new JButton("Visits");
     private final Map<String, BarChartPanel> charts = new LinkedHashMap<>();
 
-    /** onSetGoal: opens UC-02 (6a link); null hides the link (trainer view). */
+    /** onSetGoal: opens UC-02 (6a link); null = trainer view (no link, no "Record weight"). */
     public ProgressScreen(ProgressController controller, Runnable onSetGoal) {
         super(new BorderLayout());
         this.controller = controller;
@@ -71,8 +71,10 @@ public class ProgressScreen extends JPanel {
         top.add(new JLabel("to"));
         top.add(to);
         top.add(show);
-        top.add(weight);
-        top.add(record);
+        if (onSetGoal != null) { // member's own view only
+            top.add(weight);
+            top.add(record);
+        }
 
         JPanel grid = new JPanel(new GridLayout(2, 2, 8, 8));
         chart(grid, ProgressSummary.WORKOUTS, "Workouts per week", new BarChartPanel("workouts"));

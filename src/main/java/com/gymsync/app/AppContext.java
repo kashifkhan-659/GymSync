@@ -1,12 +1,15 @@
 package com.gymsync.app;
 
+import com.gymsync.controller.FeedbackController;
 import com.gymsync.controller.GoalController;
+import com.gymsync.controller.PlanController;
 import com.gymsync.controller.MealController;
 import com.gymsync.controller.ProgressController;
 import com.gymsync.controller.RegistrationController;
 import com.gymsync.controller.SessionController;
 import com.gymsync.controller.WorkoutController;
 import com.gymsync.domain.Member;
+import com.gymsync.domain.Trainer;
 import com.gymsync.persistence.AttendanceStore;
 import com.gymsync.persistence.NotificationStore;
 import com.gymsync.persistence.Database;
@@ -94,7 +97,25 @@ public class AppContext {
     }
 
     public ProgressController newProgressController() {
-        return new ProgressController(currentMember(), attendance, users);
+        return new ProgressController(currentMember(), null, attendance, users);
+    }
+
+    /** UC-05 1a: the trainer's view; the member is chosen with selectMemberProgress. */
+    public ProgressController newTrainerProgressController() {
+        return new ProgressController(null, currentTrainer(), attendance, users);
+    }
+
+    public PlanController newPlanController() {
+        return new PlanController(currentTrainer(), exerciseLibrary, notifier, users);
+    }
+
+    public FeedbackController newFeedbackController() {
+        return new FeedbackController(currentTrainer(), notifier, users);
+    }
+
+    /** The logged-in trainer, looked up by id (architecture §5.4). */
+    private Trainer currentTrainer() {
+        return users.findTrainer(session.getUser().getUserId());
     }
 
     /** The logged-in member, looked up by id (architecture §5.4: never a cast). */

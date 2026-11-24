@@ -62,9 +62,10 @@ public class Form extends JPanel {
         return label;
     }
 
+    /** Accepts thousands separators as shown by Format.number ("2,200"). */
     public static double number(JTextField field, String name) {
         try {
-            return Double.parseDouble(field.getText().trim());
+            return Double.parseDouble(field.getText().trim().replace(",", ""));
         } catch (NumberFormatException e) {
             throw new GymSyncException("Enter a number for " + name + ".");
         }

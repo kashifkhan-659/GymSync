@@ -173,7 +173,7 @@ public final class Seeder {
             }
         }
 
-        notifier.notify(ahmed, "Ali Raza sent you feedback on your workouts. Open My Progress to see it.");
+        notifier.notify(ahmed, "Ali Raza sent you feedback (workout, praise): " + feedback.getMessage());
         notifier.notify(ayesha, "Your membership is frozen until " + today.plusMonths(1) + ".");
         plans.save();
         library.save();

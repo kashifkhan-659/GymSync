@@ -51,7 +51,7 @@ public class MainFrame extends JFrame {
         this.context = context;
         homes = Map.of(
                 Member.ROLE, user -> new MemberHome(context, user),
-                Trainer.ROLE, TrainerHome::new,
+                Trainer.ROLE, user -> new TrainerHome(context, user),
                 Admin.ROLE, AdminHome::new);
         session = context.newSessionController();
         loginPanel = new LoginPanel(session, this::showHome, this::showRegister);

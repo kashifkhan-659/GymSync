@@ -3,6 +3,7 @@ package com.gymsync.controller;
 import com.gymsync.domain.FitnessGoal;
 import com.gymsync.domain.Member;
 import com.gymsync.domain.ProgressSummary;
+import com.gymsync.domain.Trainer;
 import com.gymsync.registry.AttendanceRegistry;
 import com.gymsync.registry.UserRegistry;
 
@@ -10,7 +11,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * GRASP Controller for UC-05 View Member Progress (SD uc05). The trainer view (1a) comes in Phase 5.
+ * GRASP Controller for UC-05 View Member Progress (SD uc05), for the member and, through
+ * selectMemberProgress, for the trainer (1a).
  */
 public class ProgressController {
 
@@ -21,15 +23,33 @@ public class ProgressController {
     private FitnessGoal goal;
     private double remaining;
     private LocalDate expectedFinishDate;
+    private final Trainer trainer; // addition (§11.8): UC-05 1a; null in the member's own view
 
     private final AttendanceRegistry attendance;
     private final UserRegistry users;
 
-    // addition (§5.4): UserRegistry is needed only for recordWeight's save()
-    public ProgressController(Member member, AttendanceRegistry attendance, UserRegistry users) {
+    /** Member view: member set, trainer null. Trainer view (1a): member null until selectMemberProgress. */
+    // addition (§11.8b): UserRegistry is needed only for recordWeight's save()
+    public ProgressController(Member member, Trainer trainer, AttendanceRegistry attendance, UserRegistry users) {
         this.member = member;
+        this.trainer = trainer;
         this.attendance = attendance;
         this.users = users;
+    }
+
+    // addition (§11.8): UC-05 1a, the trainer picks one of the assigned members; others are denied
+    public void selectMemberProgress(int memberId) {
+        Member m = trainer == null ? null : trainer.findAssignedMember(memberId);
+        if (m == null) {
+            throw new GymSyncException("Access denied: this member is not assigned to you.");
+        }
+        member = m;
+        summary = null;
+    }
+
+    // addition (§11.8): the trainer's member list for 1a
+    public List<Member> getAssignedMembers() {
+        return trainer == null ? List.of() : trainer.getAssignedMembers();
     }
 
     // SD UC-05 steps 1-2: the screen preselects the last DEFAULT_DAYS days
@@ -77,6 +97,9 @@ public class ProgressController {
 
     // addition (§11.8): records today's body weight (weight goals need it)
     public void recordWeight(double weight) {
+        if (trainer != null) {
+            throw new GymSyncException("Only the member can record their own weight.");
+        }
         if (weight <= 0) {
             throw new GymSyncException("Enter your weight in kg, for example 72.5.");
         }
