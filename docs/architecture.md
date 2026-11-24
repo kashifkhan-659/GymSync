@@ -246,7 +246,7 @@ The diagram stays the source of truth. Code may add **only** these, each with a 
 6. **Member:** `addMeasurement(date, weight)` and `getPlans()`, `getFeedback()`, `getWorkoutLogs()`, `getMealLogs()`, `getMeasurements()`, `getGoals()`, `getMemberships()` read-only lists.
 7. **ProgressSummary:** `getChartData(chartId) : Map<String, Double>` for drawing bars.
 8. **Controller extras for not-drawn extensions:** `ProgressController.selectMemberProgress(memberId)` (UC-05 1a) and `recordWeight(weight)` (no use case records body weight, but weight goals need it); `WorkoutController.addCustomExercise(name, type)` (UC-03 5a); `MealController.addNewFood(name, servingSize, calories, protein, carbs, fat)` (UC-04 6a); `MembershipController.addPlan(...)`, `removePlan(planId)` (UC-09 3a); `ScheduleController.cancelEntry(entryId)` (UC-10 3a); getters for multi-value returns (rule §5.3).
-9. **Adapters:** `setOnline(boolean)`, `NotificationAdapter.load()`, `save()`, `getNotificationsFor(user)`, `retryFailed()`, private `authorize/refund/send` that log.
+9. **Adapters:** `setOnline(boolean)`, `NotificationAdapter.load()`, `save()`, `getNotificationsFor(user)`, `retryFailed()`, private `authorize/refund/send` that log. `NotificationAdapter` constructor takes `NotificationStore` + a user lookup (`users::findUser`). `Notification` has a restore constructor and getters (as §11.4). `NotificationStore` is the one `persistence` class that imports `service` (it stores `Notification`). `Seeder` takes `INotificationService` to send the demo inbox messages.
 
 ---
 

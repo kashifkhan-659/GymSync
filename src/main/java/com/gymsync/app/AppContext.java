@@ -1,6 +1,8 @@
 package com.gymsync.app;
 
+import com.gymsync.controller.SessionController;
 import com.gymsync.persistence.AttendanceStore;
+import com.gymsync.persistence.NotificationStore;
 import com.gymsync.persistence.Database;
 import com.gymsync.persistence.ExerciseStore;
 import com.gymsync.persistence.FoodStore;
@@ -14,11 +16,13 @@ import com.gymsync.registry.FoodCatalog;
 import com.gymsync.registry.PlanCatalog;
 import com.gymsync.registry.Timetable;
 import com.gymsync.registry.UserRegistry;
+import com.gymsync.service.NotificationAdapter;
+import com.gymsync.service.PaymentGatewayAdapter;
 
 /**
  * addition (§11.1): composition root. Opens the database, builds and loads the registries in the
- * start-up order of architecture §6, and seeds demo data on first run. Adapters and controller
- * factories are added in Phase 3 onwards.
+ * start-up order of architecture §6, and seeds demo data on first run. The only place the adapters
+ * are constructed; controllers get them as interfaces through the newXController() factories.
  */
 public class AppContext {
 
@@ -30,6 +34,9 @@ public class AppContext {
     private final UserRegistry users;
     private final Timetable timetable;
     private final AttendanceRegistry attendance;
+    private final PaymentGatewayAdapter paymentGateway = new PaymentGatewayAdapter();
+    private final NotificationAdapter notifier;
+    private final Session session = new Session();
 
     public AppContext(String dbPath) {
         Database database = new Database(dbPath);
@@ -40,6 +47,7 @@ public class AppContext {
                 planCatalog::findPlan, exerciseLibrary::findExercise, foodCatalog::findFood);
         timetable = new Timetable(new TimetableStore(database), users::findTrainer);
         attendance = new AttendanceRegistry(new AttendanceStore(database), users::findUser);
+        notifier = new NotificationAdapter(new NotificationStore(database), users::findUser);
 
         planCatalog.load();
         exerciseLibrary.load();
@@ -47,10 +55,18 @@ public class AppContext {
         users.load();
         timetable.load();
         attendance.load();
+        notifier.load();
+        notifier.retryFailed();
 
         if (users.getAllMembers().isEmpty()) {
-            Seeder.seed(planCatalog, exerciseLibrary, foodCatalog, users, timetable, attendance);
+            Seeder.seed(planCatalog, exerciseLibrary, foodCatalog, users, timetable, attendance, notifier);
         }
+    }
+
+    // ---- controller factories: a new controller each time a screen opens (architecture §5.6) ----
+
+    public SessionController newSessionController() {
+        return new SessionController(users, session, paymentGateway, notifier);
     }
 
     public PlanCatalog getPlanCatalog() {

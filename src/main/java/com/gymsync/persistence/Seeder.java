@@ -25,6 +25,7 @@ import com.gymsync.registry.FoodCatalog;
 import com.gymsync.registry.PlanCatalog;
 import com.gymsync.registry.Timetable;
 import com.gymsync.registry.UserRegistry;
+import com.gymsync.service.INotificationService;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -43,7 +44,7 @@ public final class Seeder {
     }
 
     public static void seed(PlanCatalog plans, ExerciseLibrary library, FoodCatalog foods, UserRegistry users,
-                            Timetable timetable, AttendanceRegistry attendance) {
+                            Timetable timetable, AttendanceRegistry attendance, INotificationService notifier) {
         LocalDate today = LocalDate.now();
         LocalDate sixWeeksAgo = today.minusWeeks(6);
 
@@ -172,6 +173,8 @@ public final class Seeder {
             }
         }
 
+        notifier.notify(ahmed, "Ali Raza sent you feedback on your workouts. Open My Progress to see it.");
+        notifier.notify(ayesha, "Your membership is frozen until " + today.plusMonths(1) + ".");
         plans.save();
         library.save();
         foods.save();

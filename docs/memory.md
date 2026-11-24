@@ -50,7 +50,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 - [x] Phase 0 — Project setup (sqlite-jdbc 3.54.1.0, flatlaf 3.8, junit-jupiter 6.1.3)
 - [x] Phase 1 — Domain model + unit tests (39 tests; Appendix A domain + domain.report: 273/273 items match)
 - [x] Phase 2 — Registries, SQLite, seed data (48 tests; Appendix A domain + report + registry: 317/317)
-- [ ] Phase 3 — Services, session, app shell (login, homes, inbox, demo menu)
+- [x] Phase 3 — Services, session, app shell (53 tests; Appendix A incl. service: 344/344; UI smoke: all 7 logins reach the right home)
 - [ ] Phase 4 — Member use cases UC-01…UC-05
 - [ ] Phase 5 — Trainer use cases UC-06, UC-07, UC-05 (1a)
 - [ ] Phase 6 — Admin use cases UC-08…UC-12
@@ -77,9 +77,16 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 | P2 | Seeder uses restore constructors only for the seeded payments (past payment dates) and Ahmed's goal (past `createdOn`, so the finish date can be estimated). Everything else goes through domain methods. | Domain methods stamp "today". |
 | P2 | Demo data: nobody is checked in today (UC-12 demo starts clean); Ali's and Sana's past visits exist, so UC-08 "present today" depends on the front desk. | Matches the demo script order. |
 | P2 | Shaded jar manifest has `Enable-Native-Access: ALL-UNNAMED`. | Silences sqlite-jdbc's native-load warning on Java 22+; ignored on 17. |
+| P3 | `NotificationAdapter.notify` saves on every call; `retryFailed()` runs at start-up (after `load()`), so "offline" messages become SENT on the next run. Notifications are newest first. | Architecture §7; no background threads. |
+| P3 | Gateway transaction ids are `TX-<n>` / `RF-<n>` from a counter started at a time-based number (not persisted). | Unique enough for a demo; nothing looks them up. |
+| P3 | `SessionController` keeps the user in `app.Session`; `AppContext.newSessionController()` gives `MainFrame` one for the whole run. Use-case controllers will read the user from the same `Session`. | §11.2. |
+| P3 | Home screen chosen by `Map<String, Function<User, JComponent>>` keyed by `getRole()` in `MainFrame`. The three homes are small, separate classes (sidebar of disabled buttons + welcome); each phase enables its buttons. | Polymorphism rule; no shared base class needed yet. |
+| P3 | Inbox opens in a `JOptionPane` dialog (Account > Inbox). Seeder sends two demo notifications (Ahmed: feedback; Ayesha: frozen). | Inbox is demonstrable on first run. |
+| P3 | `BarChartPanel`: one series, colour `#2a78d6` (validated against the FlatLaf light surface), rounded bar tops on a baseline, value in a hover tooltip, "max" label instead of numbers on every bar; uses plain `Graphics` (no cast to `Graphics2D`). | dataviz guidance; cast-free code for the Phase 7 audit. |
 
 ## Known gaps / notes
-- `NotificationStore` (and the `notifications` rows) is deferred to Phase 3 with `Notification`; the table already exists in schema.sql.
+- After changing the Seeder, delete `data/gymsync.db` so the demo data is rebuilt.
+- "Register as new member" on the login screen and all home-screen buttons are disabled until their use case is built (Phases 4–6).
 - Abandoned DRAFT goals/workouts/meals/plans and unsent feedback stay in memory until restart; `UserStore` does not save them.
 - `PlanCatalog.removePlan` does not check whether memberships still use the plan; a removed plan in use would break the next load. UC-09 3a (Phase 6) must refuse removing a plan that is in use.
 - `Membership.applyAction(CHANGE_PLAN, ...)` only checks BR-5; the plan itself is set with `changePlan(plan)`. Check against uc09 .puml in Phase 6.
