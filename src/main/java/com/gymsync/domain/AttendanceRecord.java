@@ -20,6 +20,16 @@ public class AttendanceRecord {
         this.checkInTime = checkInTime;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public AttendanceRecord(int attendanceId, User person, LocalDateTime checkInTime, LocalDateTime checkOutTime,
+                            int visitDuration) {
+        this.attendanceId = attendanceId;
+        this.person = person;
+        this.checkInTime = checkInTime;
+        this.checkOutTime = checkOutTime;
+        this.visitDuration = visitDuration;
+    }
+
     public boolean isOpen() {
         return checkOutTime == null;
     }

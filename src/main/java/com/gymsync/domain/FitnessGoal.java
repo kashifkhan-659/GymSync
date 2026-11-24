@@ -41,6 +41,20 @@ public class FitnessGoal {
         this.createdOn = createdOn;
     }
 
+    // addition (§11.4): restore constructor, used only by stores (and the seeder for a past createdOn)
+    public FitnessGoal(int goalId, Member member, String goalType, double startValue, double targetValue,
+                       LocalDate targetDate, String status, LocalDate createdOn, boolean flaggedForTrainer) {
+        this.goalId = goalId;
+        this.goalType = goalType;
+        this.startValue = startValue;
+        this.targetValue = targetValue;
+        this.targetDate = targetDate;
+        this.status = status;
+        this.createdOn = createdOn;
+        this.flaggedForTrainer = flaggedForTrainer;
+        member.attach(this);
+    }
+
     public String getGoalType() {
         return goalType;
     }

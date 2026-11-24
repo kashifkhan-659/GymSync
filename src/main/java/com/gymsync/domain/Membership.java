@@ -60,6 +60,24 @@ public class Membership {
         this.plan = plan;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public Membership(int membershipId, Member member, MembershipPlan plan, LocalDate startDate, LocalDate endDate,
+                      String status, LocalDate frozenUntil) {
+        this.membershipId = membershipId;
+        this.member = member;
+        this.plan = plan;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.status = status;
+        this.frozenUntil = frozenUntil;
+        member.attach(this);
+    }
+
+    // addition (§11.4): used by Payment's restore constructor
+    void attach(Payment payment) {
+        payments.add(payment);
+    }
+
     public void activate(LocalDate startDate) {
         this.startDate = startDate;
         this.endDate = plan.calculateEndDate(startDate);

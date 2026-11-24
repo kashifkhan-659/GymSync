@@ -23,6 +23,19 @@ public class TrainerAssignment {
         this.endDate = endDate;
     }
 
+    // addition (§11.4): restore constructor, used only by stores. Links both sides.
+    public TrainerAssignment(int assignmentId, Member member, Trainer trainer, LocalDate startDate,
+                             LocalDate endDate, String reason) {
+        this.assignmentId = assignmentId;
+        this.member = member;
+        this.trainer = trainer;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.reason = reason;
+        member.attach(this);
+        trainer.addAssignment(this);
+    }
+
     public void close(LocalDate endDate) {
         this.endDate = endDate;
     }

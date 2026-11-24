@@ -38,6 +38,20 @@ public class ScheduleEntry {
         this.capacity = capacity;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public ScheduleEntry(int entryId, String entryType, Trainer leader, GymArea area, LocalDate date,
+                         LocalTime startTime, LocalTime endTime, int capacity, String status) {
+        this.entryId = entryId;
+        this.entryType = entryType;
+        this.leader = leader;
+        this.area = area;
+        this.date = date;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.capacity = capacity;
+        this.status = status;
+    }
+
     /** BR-16: same date, overlapping times, same trainer or same area; cancelled entries never clash. */
     public boolean clashesWith(ScheduleEntry other) {
         if (other == this || CANCELLED.equals(status) || CANCELLED.equals(other.status) || !date.equals(other.date)) {

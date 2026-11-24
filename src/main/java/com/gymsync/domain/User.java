@@ -27,9 +27,27 @@ public abstract class User {
         this.passwordHash = hashPassword(password);
     }
 
-    // addition (§11.4): getter for display and persistence
+    // addition (§11.4): restore constructor, used only by stores
+    protected User(int userId, String name, String email, String phone, String passwordHash, String photoPath) {
+        this.userId = userId;
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.passwordHash = passwordHash;
+        this.photoPath = photoPath;
+    }
+
+    // addition (§11.4): getters for display and persistence
     public int getUserId() {
         return userId;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public String getPhotoPath() {
+        return photoPath;
     }
 
     public String getName() {

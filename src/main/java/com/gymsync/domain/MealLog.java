@@ -29,14 +29,26 @@ public class MealLog {
         this.mealType = mealType;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public MealLog(int mealId, Member member, LocalDate date, String mealType, String status) {
+        this.mealId = mealId;
+        this.date = date;
+        this.mealType = mealType;
+        this.status = status;
+        member.attach(this);
+    }
+
+    // addition (§11.4): used by MealItem's constructor
+    void attach(MealItem item) {
+        items.add(item);
+    }
+
     /** BR-12: portion = number of servings, above 0. */
     public MealItem addItem(Food food, double portionSize) {
         if (portionSize <= 0) {
             throw new IllegalArgumentException("Portion must be above 0.");
         }
-        MealItem item = new MealItem(this, food, portionSize);
-        items.add(item);
-        return item;
+        return new MealItem(this, food, portionSize);
     }
 
     public NutritionInfo calculateTotals() {

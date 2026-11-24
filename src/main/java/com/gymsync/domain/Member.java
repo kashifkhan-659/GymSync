@@ -30,6 +30,38 @@ public class Member extends User {
         this.dateOfBirth = dateOfBirth;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public Member(int userId, String name, String email, String phone, String passwordHash, String photoPath,
+                  LocalDate dateOfBirth) {
+        super(userId, name, email, phone, passwordHash, photoPath);
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    // addition (§11.4): used by the restore constructors of the parts
+    void attach(Membership membership) {
+        memberships.add(membership);
+    }
+
+    void attach(FitnessGoal goal) {
+        goals.add(goal);
+    }
+
+    void attach(BodyMeasurement measurement) {
+        measurements.add(measurement);
+    }
+
+    void attach(WorkoutLog log) {
+        workoutLogs.add(log);
+    }
+
+    void attach(MealLog log) {
+        mealLogs.add(log);
+    }
+
+    void attach(TrainerAssignment assignment) {
+        assignments.add(assignment);
+    }
+
     @Override
     public String getRole() {
         return ROLE;
@@ -228,9 +260,13 @@ public class Member extends User {
         return List.copyOf(memberships);
     }
 
-    // addition (§11.4): getter for display and persistence
+    // addition (§11.4): getters for display and persistence
     public LocalDate getDateOfBirth() {
         return dateOfBirth;
+    }
+
+    public List<TrainerAssignment> getAssignments() {
+        return List.copyOf(assignments);
     }
 
     private List<WorkoutLog> completedWorkoutsAfter(LocalDate after) {

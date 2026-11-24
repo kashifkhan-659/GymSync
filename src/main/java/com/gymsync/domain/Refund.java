@@ -24,6 +24,16 @@ public class Refund {
         this.refundDate = LocalDate.now();
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public Refund(int refundId, Payment payment, double amount, LocalDate refundDate, String status) {
+        this.refundId = refundId;
+        this.payment = payment;
+        this.amount = amount;
+        this.refundDate = refundDate;
+        this.status = status;
+        payment.attach(this);
+    }
+
     /** The diagram keeps no transaction id on Refund; the parameter is accepted and not stored. */
     public void markPaid(String transactionId) {
         status = PAID;

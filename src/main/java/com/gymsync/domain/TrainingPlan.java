@@ -43,6 +43,26 @@ public class TrainingPlan {
         this.planType = planType;
     }
 
+    // addition (§11.4): restore constructor, used only by stores. Links both the trainer and the member.
+    public TrainingPlan(int planId, Member member, Trainer trainer, String planType, LocalDate startDate,
+                        LocalDate endDate, String status, double dailyCalorieTarget, double proteinTarget,
+                        double carbsTarget, double fatTarget) {
+        this.planId = planId;
+        this.member = member;
+        this.planType = planType;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.status = status;
+        setFoodTargets(dailyCalorieTarget, proteinTarget, carbsTarget, fatTarget);
+        trainer.attach(this);
+        member.assignPlan(this);
+    }
+
+    // addition (§11.4): used by PlanExercise's constructor
+    void attach(PlanExercise planExercise) {
+        planExercises.add(planExercise);
+    }
+
     /** BR-19: copies exercises and food targets from a template or the member's current plan. */
     public void copyFrom(TrainingPlan source) {
         if (source == null) {
@@ -55,9 +75,7 @@ public class TrainingPlan {
     }
 
     public PlanExercise addPlanExercise(int dayNumber, Exercise exercise, int sets, int reps, int restSeconds) {
-        PlanExercise planExercise = new PlanExercise(this, dayNumber, exercise, sets, reps, restSeconds);
-        planExercises.add(planExercise);
-        return planExercise;
+        return new PlanExercise(this, dayNumber, exercise, sets, reps, restSeconds);
     }
 
     public void setFoodTargets(double calories, double protein, double carbs, double fat) {

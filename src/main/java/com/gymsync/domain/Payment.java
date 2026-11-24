@@ -28,6 +28,24 @@ public class Payment {
         this.paymentDate = LocalDate.now();
     }
 
+    // addition (§11.4): restore constructor, used only by stores (and the seeder for past dates)
+    public Payment(int paymentId, Membership membership, double amount, String method, LocalDate paymentDate,
+                   String status, String transactionId) {
+        this.paymentId = paymentId;
+        this.membership = membership;
+        this.amount = amount;
+        this.method = method;
+        this.paymentDate = paymentDate;
+        this.status = status;
+        this.transactionId = transactionId;
+        membership.attach(this);
+    }
+
+    // addition (§11.4): used by Refund's restore constructor
+    void attach(Refund refund) {
+        this.refund = refund;
+    }
+
     public void markApproved(String transactionId) {
         this.transactionId = transactionId;
         this.status = APPROVED;

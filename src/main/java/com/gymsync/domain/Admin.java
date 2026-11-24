@@ -21,6 +21,13 @@ public class Admin extends User {
         this.accessLevel = accessLevel;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public Admin(int userId, String name, String email, String phone, String passwordHash, String photoPath,
+                 String accessLevel) {
+        super(userId, name, email, phone, passwordHash, photoPath);
+        this.accessLevel = accessLevel;
+    }
+
     @Override
     public String getRole() {
         return ROLE;

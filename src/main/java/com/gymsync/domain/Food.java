@@ -24,6 +24,18 @@ public class Food {
         this.fat = fat;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public Food(int foodId, String name, String servingSize, double calories, double protein, double carbs,
+                double fat) {
+        this.foodId = foodId;
+        this.name = name;
+        this.servingSize = servingSize;
+        this.calories = calories;
+        this.protein = protein;
+        this.carbs = carbs;
+        this.fat = fat;
+    }
+
     public String getDetails() {
         return String.format("%s (%s): %.0f kcal, protein %.1f g, carbs %.1f g, fat %.1f g",
                 name, servingSize, calories, protein, carbs, fat);

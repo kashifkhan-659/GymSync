@@ -15,6 +15,13 @@ public class Exercise {
         this.type = type;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public Exercise(int exerciseId, String name, String type) {
+        this.exerciseId = exerciseId;
+        this.name = name;
+        this.type = type;
+    }
+
     // addition (§11.4): getters for display and persistence
     public int getExerciseId() {
         return exerciseId;

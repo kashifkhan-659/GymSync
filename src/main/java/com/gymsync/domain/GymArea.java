@@ -15,6 +15,13 @@ public class GymArea {
         this.capacity = capacity;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public GymArea(int areaId, String areaName, int capacity) {
+        this.areaId = areaId;
+        this.areaName = areaName;
+        this.capacity = capacity;
+    }
+
     // addition (§11.4): getters for display and persistence
     public int getAreaId() {
         return areaId;

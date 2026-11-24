@@ -26,6 +26,23 @@ public class WorkoutLog {
         this.date = date;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public WorkoutLog(int workoutId, Member member, LocalDate date, String notes, double totalVolume,
+                      double caloriesBurned, String status) {
+        this.workoutId = workoutId;
+        this.date = date;
+        this.notes = notes;
+        this.totalVolume = totalVolume;
+        this.caloriesBurned = caloriesBurned;
+        this.status = status;
+        member.attach(this);
+    }
+
+    // addition (§11.4): used by WorkoutEntry's restore constructor
+    void attach(WorkoutEntry entry) {
+        entries.add(entry);
+    }
+
     /** BR-11: sets and reps above 0, weight not negative (0 = body weight). */
     public WorkoutEntry addEntry(Exercise exercise, int sets, int reps, double weight) {
         if (sets <= 0 || reps <= 0 || weight < 0) {

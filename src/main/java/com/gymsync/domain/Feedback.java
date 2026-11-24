@@ -33,6 +33,20 @@ public class Feedback {
         this.feedbackType = feedbackType;
     }
 
+    // addition (§11.4): restore constructor, used only by stores. Links both the trainer and the member.
+    public Feedback(int feedbackId, Member member, Trainer trainer, String topic, String feedbackType,
+                    String message, LocalDateTime sentTime, String reply) {
+        this.feedbackId = feedbackId;
+        this.member = member;
+        this.topic = topic;
+        this.feedbackType = feedbackType;
+        this.message = message;
+        this.sentTime = sentTime;
+        this.reply = reply;
+        trainer.attach(this);
+        member.addFeedback(this);
+    }
+
     public void setMessage(String message) {
         this.message = message;
     }

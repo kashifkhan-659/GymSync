@@ -9,10 +9,12 @@ public class MealItem {
     private final Food food;
     private final MealLog mealLog;
 
-    MealItem(MealLog mealLog, Food food, double portionSize) {
+    /** Used by MealLog.addItem and, as the restore constructor (§11.4), by stores. Attaches itself to the meal. */
+    public MealItem(MealLog mealLog, Food food, double portionSize) {
         this.mealLog = mealLog;
         this.food = food;
         this.portionSize = portionSize;
+        mealLog.attach(this);
     }
 
     public NutritionInfo getNutrition() {

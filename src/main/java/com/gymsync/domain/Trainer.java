@@ -30,6 +30,24 @@ public class Trainer extends User {
         this.status = status;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public Trainer(int userId, String name, String email, String phone, String passwordHash, String photoPath,
+                   String specialty, int maxMembers, String status) {
+        super(userId, name, email, phone, passwordHash, photoPath);
+        this.specialty = specialty;
+        this.maxMembers = maxMembers;
+        this.status = status;
+    }
+
+    // addition (§11.4): used by restore constructors of TrainingPlan and Feedback
+    void attach(TrainingPlan plan) {
+        createdPlans.add(plan);
+    }
+
+    void attach(Feedback feedback) {
+        givenFeedback.add(feedback);
+    }
+
     @Override
     public String getRole() {
         return ROLE;
@@ -103,5 +121,13 @@ public class Trainer extends User {
 
     public String getStatus() {
         return status;
+    }
+
+    public List<TrainingPlan> getCreatedPlans() {
+        return List.copyOf(createdPlans);
+    }
+
+    public List<Feedback> getGivenFeedback() {
+        return List.copyOf(givenFeedback);
     }
 }

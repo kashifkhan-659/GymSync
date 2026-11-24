@@ -70,6 +70,16 @@ public abstract class Report {
         return maker.get();
     }
 
+    // addition (§11.4): restore for stores (a factory, because the subclass is chosen by type)
+    public static Report restore(int reportId, String reportType, LocalDate startDate, LocalDate endDate,
+                                 int planId, int trainerId, String memberGroup, LocalDateTime generatedOn) {
+        Report report = create(reportType);
+        report.reportId = reportId;
+        report.setFilters(startDate, endDate, planId, trainerId, memberGroup);
+        report.generatedOn = generatedOn;
+        return report;
+    }
+
     /** planId and trainerId 0 = all; memberGroup ALL / ACTIVE / INACTIVE. */
     public void setFilters(LocalDate startDate, LocalDate endDate, int planId, int trainerId, String memberGroup) {
         this.startDate = startDate;
@@ -163,6 +173,18 @@ public abstract class Report {
 
     public LocalDate getEndDate() {
         return endDate;
+    }
+
+    public int getPlanId() {
+        return planId;
+    }
+
+    public int getTrainerId() {
+        return trainerId;
+    }
+
+    public String getMemberGroup() {
+        return memberGroup;
     }
 
     public LocalDateTime getGeneratedOn() {

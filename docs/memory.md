@@ -49,7 +49,7 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 ## Progress log
 - [x] Phase 0 — Project setup (sqlite-jdbc 3.54.1.0, flatlaf 3.8, junit-jupiter 6.1.3)
 - [x] Phase 1 — Domain model + unit tests (39 tests; Appendix A domain + domain.report: 273/273 items match)
-- [ ] Phase 2 — Registries, SQLite, seed data
+- [x] Phase 2 — Registries, SQLite, seed data (48 tests; Appendix A domain + report + registry: 317/317)
 - [ ] Phase 3 — Services, session, app shell (login, homes, inbox, demo menu)
 - [ ] Phase 4 — Member use cases UC-01…UC-05
 - [ ] Phase 5 — Trainer use cases UC-06, UC-07, UC-05 (1a)
@@ -71,10 +71,17 @@ DB file: `data/gymsync.db` (git-ignored). Delete it to reset demo data. Exports 
 | P1 | `FitnessGoal.activate()` sets `flaggedForTrainer = !isRealistic()`. | UC-02 6b without a new setter. |
 | P1 | `Membership.getStatus()` derives EXPIRED and ends a freeze after `frozenUntil` when asked. `TrainerAssignment` end date is exclusive. | BR-4/BR-6, no background jobs; a closed assignment stops counting the same day. |
 | P1 | Password hash stored as `salt:sha256(salt + password)` (hex). | BR-1. |
+| P2 | `Database` opens a new connection per load/save (one transaction each); no long-lived connection. | Simple; temp DB files can be deleted in tests on Windows. |
+| P2 | Restore constructors attach the part to its whole via package-private `attach(...)`; `MealItem`/`PlanExercise` have one public constructor that attaches itself (used by both the Creator and stores). | No public adders beyond the diagram. |
+| P2 | Stores receive lookups as `IntFunction` (e.g. `findPlan`), never registries. | Keeps `persistence` → `domain` + JDBC only (Seeder is the one exception: it drives the registries, as architecture §6 says). |
+| P2 | Seeder uses restore constructors only for the seeded payments (past payment dates) and Ahmed's goal (past `createdOn`, so the finish date can be estimated). Everything else goes through domain methods. | Domain methods stamp "today". |
+| P2 | Demo data: nobody is checked in today (UC-12 demo starts clean); Ali's and Sana's past visits exist, so UC-08 "present today" depends on the front desk. | Matches the demo script order. |
+| P2 | Shaded jar manifest has `Enable-Native-Access: ALL-UNNAMED`. | Silences sqlite-jdbc's native-load warning on Java 22+; ignored on 17. |
 
 ## Known gaps / notes
-- `registry/UserRegistry` and `AttendanceRegistry` are empty shells so `Report.generate(...)` compiles; Phase 2 fills them.
-- Abandoned DRAFT goals/workouts/meals/plans and unsent feedback stay in the owner's lists; all queries filter by status. Phase 2 stores should skip DRAFT rows.
+- `NotificationStore` (and the `notifications` rows) is deferred to Phase 3 with `Notification`; the table already exists in schema.sql.
+- Abandoned DRAFT goals/workouts/meals/plans and unsent feedback stay in memory until restart; `UserStore` does not save them.
+- `PlanCatalog.removePlan` does not check whether memberships still use the plan; a removed plan in use would break the next load. UC-09 3a (Phase 6) must refuse removing a plan that is in use.
 - `Membership.applyAction(CHANGE_PLAN, ...)` only checks BR-5; the plan itself is set with `changePlan(plan)`. Check against uc09 .puml in Phase 6.
 - UC-02 6b "suggested safer target" has no method yet; Phase 4 must add one to architecture §11.
 - `ProgressSummary.getChartData` (§11.7) deferred to Phase 4.

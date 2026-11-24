@@ -17,6 +17,14 @@ public class BodyMeasurement {
         this.weight = weight;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public BodyMeasurement(int measurementId, Member member, LocalDate date, double weight) {
+        this.measurementId = measurementId;
+        this.date = date;
+        this.weight = weight;
+        member.attach(this);
+    }
+
     public double getWeight() {
         return weight;
     }

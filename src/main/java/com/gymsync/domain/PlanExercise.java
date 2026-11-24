@@ -12,13 +12,15 @@ public class PlanExercise {
     private final Exercise exercise;
     private final TrainingPlan plan;
 
-    PlanExercise(TrainingPlan plan, int dayNumber, Exercise exercise, int sets, int reps, int restSeconds) {
+    /** Used by TrainingPlan.addPlanExercise and, as the restore constructor (§11.4), by stores. Attaches itself. */
+    public PlanExercise(TrainingPlan plan, int dayNumber, Exercise exercise, int sets, int reps, int restSeconds) {
         this.plan = plan;
         this.dayNumber = dayNumber;
         this.exercise = exercise;
         this.sets = sets;
         this.reps = reps;
         this.restSeconds = restSeconds;
+        plan.attach(this);
     }
 
     // addition (§11.4): getters for display and persistence

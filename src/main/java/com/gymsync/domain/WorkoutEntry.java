@@ -21,6 +21,15 @@ public class WorkoutEntry {
         this.weight = weight;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public WorkoutEntry(WorkoutLog log, Exercise exercise, int sets, int reps, double weight, int duration,
+                        double distance) {
+        this(log, exercise, sets, reps, weight);
+        this.duration = duration;
+        this.distance = distance;
+        log.attach(this);
+    }
+
     /** BR-11: volume = sets x reps x weight. */
     public double getVolume() {
         return sets * reps * weight;

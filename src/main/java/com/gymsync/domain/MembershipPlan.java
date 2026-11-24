@@ -19,6 +19,14 @@ public class MembershipPlan {
         this.price = price;
     }
 
+    // addition (§11.4): restore constructor, used only by stores
+    public MembershipPlan(int planId, String planName, int durationMonths, double price) {
+        this.planId = planId;
+        this.planName = planName;
+        this.durationMonths = durationMonths;
+        this.price = price;
+    }
+
     public double getPrice() {
         return price;
     }
