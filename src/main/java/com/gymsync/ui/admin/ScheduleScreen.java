@@ -46,7 +46,7 @@ public class ScheduleScreen extends JPanel {
         grid.setColumnIdentifiers(DAYS);
         JButton previous = new JButton("< Previous week");
         JButton next = new JButton("Next week >");
-        JButton cancel = new JButton("Cancel selected entry");
+        JButton cancel = Theme.danger(new JButton("Cancel selected entry"));
         previous.addActionListener(e -> showWeek(controller.viewWeek(monday = monday.minusWeeks(1))));
         next.addActionListener(e -> showWeek(controller.viewWeek(monday = monday.plusWeeks(1))));
         cancel.addActionListener(e -> Dialogs.attempt(this, () -> { // 3a

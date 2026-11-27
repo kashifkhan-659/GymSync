@@ -3,11 +3,13 @@ package com.gymsync.ui;
 import com.gymsync.bl.controller.GymSyncException;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -16,52 +18,72 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 
 /**
- * A two-column form (label | field) for the use-case screens, plus "is it a number / a date" parsing.
+ * A one-column form (label above field) for the use-case screens, plus "is it a number / a date" parsing.
  * Screens hold no rules (architecture §10): parsing is the only checking done here.
  */
 public class Form extends JPanel {
+
+    private static final int FIELD_WIDTH = 280;
 
     private final GridBagConstraints c = new GridBagConstraints();
 
     public Form() {
         super(new GridBagLayout());
         setBorder(BorderFactory.createEmptyBorder(12, 16, 16, 16));
-        c.insets = new Insets(6, 6, 6, 6);
         c.anchor = GridBagConstraints.WEST;
         c.gridy = 0;
+        c.gridx = 0;
+        add(Box.createHorizontalStrut(FIELD_WIDTH), c); // field column: at least this wide, as wide as the widest field
+        c.gridx = 1;
+        c.weightx = 1;
+        add(Box.createHorizontalGlue(), c);             // the rest of the width stays empty
+        c.gridy = 1;
     }
 
+    /** A label above its field; all fields share one column width. */
     public Form add(String label, JComponent field) {
+        JLabel text = new JLabel(label);
+        text.setForeground(Theme.TEXT_SECONDARY);
+        text.setFont(text.getFont().deriveFont(Font.BOLD));
         c.gridx = 0;
         c.gridwidth = 1;
         c.weightx = 0;
+        c.insets = new Insets(8, 4, 4, 4);
         c.fill = GridBagConstraints.NONE;
-        JLabel text = new JLabel(label);
-        text.setMinimumSize(text.getPreferredSize()); // never squeeze the label when space is short
         add(text, c);
-        c.gridx = 1;
-        c.weightx = 1;
+        c.gridy++;
+        c.insets = new Insets(0, 4, 6, 4);
         c.fill = GridBagConstraints.HORIZONTAL;
         add(field, c);
         c.gridy++;
         return this;
     }
 
-    /** A component across both columns (buttons, messages, tables). */
+    /** A component across the full width (buttons, messages, tables). */
     public Form row(JComponent component) {
         c.gridx = 0;
         c.gridwidth = 2;
-        c.weightx = 0; // weight only on the field column, so a narrow window never squeezes the labels
+        c.weightx = 0;
+        c.insets = new Insets(6, 4, 6, 4);
         c.fill = GridBagConstraints.HORIZONTAL;
         add(component, c);
         c.gridy++;
         return this;
     }
 
+    /** A bold white heading with a short red underline. */
     public static JLabel title(String text) {
-        JLabel label = new JLabel(text);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 21f));
-        label.setBorder(BorderFactory.createEmptyBorder(6, 16, 6, 16));
+        JLabel label = new JLabel(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.setColor(Theme.RED);
+                g.fillRect(getInsets().left, getHeight() - getInsets().bottom + 4, 36, 3);
+            }
+        };
+        label.setForeground(Theme.TEXT);
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 22f));
+        label.setBorder(BorderFactory.createEmptyBorder(8, 20, 14, 20));
         return label;
     }
 

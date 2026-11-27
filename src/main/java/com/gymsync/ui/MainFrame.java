@@ -7,6 +7,7 @@ import com.gymsync.bl.domain.Member;
 import com.gymsync.bl.domain.Trainer;
 import com.gymsync.bl.domain.User;
 import com.gymsync.ui.admin.AdminHome;
+import com.gymsync.ui.common.BackgroundPanel;
 import com.gymsync.ui.common.InboxScreen;
 import com.gymsync.ui.member.MemberHome;
 import com.gymsync.ui.member.RegisterScreen;
@@ -24,14 +25,18 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.util.Map;
 import java.util.function.Function;
 
 /**
- * The one window: a header band (brand, user and role), then the Login card or the role's home.
- * Menu bar (its own row): Account (Inbox, Log out) and Demo (simulate the two external systems offline).
+ * The one window: the Login screen, or a photo header band (wordmark, greeting, role badge) over the
+ * role's home. Menu bar (its own row): Account (Inbox, Log out) and Demo (simulate the two external
+ * systems offline; a strip at the bottom says so while one is off).
  */
 public class MainFrame extends JFrame {
 
@@ -48,8 +53,10 @@ public class MainFrame extends JFrame {
     private final JPanel root = new JPanel(cards);
     private final LoginPanel loginPanel;
     private final JMenu account = new JMenu("Account");
-    private final JLabel who = new JLabel();
+    private final JLabel greeting = new JLabel();
+    private final JPanel badge = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
     private final JLabel demoWarning = new JLabel();
+    private final JPanel header = new BackgroundPanel("/images/gym-bg-2.jpg", new GridBagLayout());
     private JComponent home;
 
     public MainFrame(AppContext context) {
@@ -63,33 +70,51 @@ public class MainFrame extends JFrame {
         loginPanel = new LoginPanel(session, this::showHome, this::showRegister);
         root.add(loginPanel, LOGIN);
         JPanel page = new JPanel(new BorderLayout());
-        page.add(header(), BorderLayout.NORTH);
+        page.setBackground(Theme.BACKGROUND);
+        buildHeader();
+        page.add(header, BorderLayout.NORTH);
         page.add(root, BorderLayout.CENTER);
+        page.add(demoStrip(), BorderLayout.SOUTH);
         setContentPane(page);
         setJMenuBar(menuBar());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1180, 760);
+        setMinimumSize(new Dimension(960, 600));
         setLocationRelativeTo(null);
     }
 
-    /** Dark accent band: "GymSync" on the left; the user, role and any offline Demo switch on the right. */
-    private JPanel header() {
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(Theme.HEADER);
-        header.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
-        JLabel brand = new JLabel("GymSync");
-        brand.setForeground(Color.WHITE);
-        brand.setFont(brand.getFont().deriveFont(Font.BOLD, 22f));
-        who.setForeground(Color.WHITE);
-        who.setFont(who.getFont().deriveFont(Font.BOLD, 14f));
-        demoWarning.setForeground(new Color(0xFFD36B));
-        JPanel right = new JPanel(new BorderLayout(16, 0));
-        right.setOpaque(false);
-        right.add(demoWarning, BorderLayout.WEST);
-        right.add(who, BorderLayout.EAST);
-        header.add(brand, BorderLayout.WEST);
-        header.add(right, BorderLayout.EAST);
-        return header;
+    /** Photo band shown after login: wordmark, "Welcome back, name" and the role badge. */
+    private void buildHeader() {
+        header.setPreferredSize(new Dimension(0, 150));
+        header.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 3, 0, Theme.RED),
+                BorderFactory.createEmptyBorder(16, 28, 16, 28)));
+        greeting.setForeground(Theme.TEXT);
+        greeting.setFont(greeting.getFont().deriveFont(Font.BOLD, 24f));
+        badge.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.weightx = 1;
+        c.anchor = GridBagConstraints.WEST;
+        header.add(Theme.wordmark(18f), c);
+        c.insets.set(6, 0, 8, 0);
+        header.add(greeting, c);
+        c.insets.set(0, 0, 0, 0);
+        header.add(badge, c);
+        header.setVisible(false);
+    }
+
+    /** A visible reminder at the bottom while a simulated system is switched off (also on the login screen). */
+    private JPanel demoStrip() {
+        JPanel strip = new JPanel(new BorderLayout());
+        strip.setBackground(Theme.BACKGROUND);
+        strip.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.AMBER),
+                BorderFactory.createEmptyBorder(6, 16, 6, 16)));
+        demoWarning.setForeground(Theme.AMBER);
+        demoWarning.setFont(demoWarning.getFont().deriveFont(Font.BOLD));
+        strip.add(demoWarning, BorderLayout.WEST);
+        strip.setVisible(false);
+        demoWarning.addPropertyChangeListener("text", e -> strip.setVisible(!demoWarning.getText().isEmpty()));
+        return strip;
     }
 
     private void showHome(User user) {
@@ -97,8 +122,10 @@ public class MainFrame extends JFrame {
         root.add(home, HOME);
         cards.show(root, HOME);
         account.setEnabled(true);
-        String role = user.getRole().charAt(0) + user.getRole().substring(1).toLowerCase();
-        who.setText(user.getName() + " - " + role);
+        greeting.setText("Welcome back, " + user.getName());
+        badge.removeAll();
+        badge.add(Theme.pill(user.getRole(), Theme.RED, false));
+        header.setVisible(true);
         setTitle("GymSync - " + user.getName());
     }
 
@@ -106,7 +133,7 @@ public class MainFrame extends JFrame {
     private void showRegister() {
         JPanel holder = new JPanel(new BorderLayout());
         holder.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        holder.setBackground(Theme.CONTENT_BACKGROUND);
+        holder.setBackground(Theme.BACKGROUND);
         Runnable leave = () -> {
             root.remove(holder);
             User user = session.getCurrentUser();
@@ -132,7 +159,7 @@ public class MainFrame extends JFrame {
         loginPanel.clear();
         cards.show(root, LOGIN);
         account.setEnabled(false);
-        who.setText("");
+        header.setVisible(false);
         setTitle("GymSync");
     }
 

@@ -1,7 +1,6 @@
 package com.gymsync.ui;
 
 import javax.swing.JPanel;
-import javax.swing.UIManager;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -16,12 +15,13 @@ import java.util.Map;
 /**
  * A single-series chart for progress and reports. Bars (magnitude, from zero) with rounded tops on a
  * baseline; or, for a value that changes over time far from zero (body weight), a 2px line with 8px
- * markers on a fitted range. Muted axis text, labels thinned to fit, and a hover tooltip with each
- * exact value. Colour #2a78d6 is validated against the light FlatLaf surface.
+ * markers on a fitted range. Theme red on the dark surface, light gridlines, light axis text, labels
+ * thinned to fit, and a hover tooltip with each exact value.
  */
 public class BarChartPanel extends JPanel {
 
-    private static final Color SERIES = new Color(0x2A78D6);
+    private static final Color SERIES = Theme.RED;
+    private static final int GRIDLINES = 3;
     private static final int PAD = 12;
     private static final int GAP = 2;
     private static final int RADIUS = 4;
@@ -54,7 +54,7 @@ public class BarChartPanel extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         Insets in = getInsets();
-        Color muted = UIManager.getColor("Label.disabledForeground");
+        Color muted = Theme.TEXT_SECONDARY;
         FontMetrics fm = g.getFontMetrics();
         int left = in.left + PAD;
         int right = getWidth() - in.right - PAD;
@@ -72,6 +72,12 @@ public class BarChartPanel extends JPanel {
         double hi = line ? max + Math.max(0.5, (max - min) * 0.15) : Math.max(max, 1e-9);
         g.drawString(line ? Format.number(min) + " to " + Format.number(max) + " " + unit
                 : "max " + Format.number(max) + " " + unit, left, in.top + fm.getAscent() + 2);
+        g.setColor(Theme.BORDER);
+        for (int k = 1; k <= GRIDLINES; k++) { // light gridlines, top one at the max
+            int y = baseY - (baseY - top) * k / GRIDLINES;
+            g.drawLine(left, y, right, y);
+        }
+        g.setColor(muted);
         g.drawLine(left, baseY, right, baseY);
 
         int n = values.size();
